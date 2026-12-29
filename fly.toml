@@ -1,9 +1,9 @@
-# fly.toml app configuration file generated for site-39n5cg on 2026-12-29T07:31:03Z
+# fly.toml app configuration file generated for mosadov on 2026-12-29T07:59:10Z
 #
 # See https://docs.fly.io/reference/configuration for information about how to use this file.
 #
 
-app = 'site-39n5cg'
+app = 'mosadov'
 primary_region = 'iad'
 
 [build]
