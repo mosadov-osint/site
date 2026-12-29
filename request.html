@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Онлайн-заявка — Мосадов</title>
+<meta name="description" content="Заявка на OSINT-проверку или расследование. Задачи с фото- и видеодоказательствами принимаются в личные сообщения.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#050505">
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* Страница автономна: все стили внутри, не зависит от theme.css и site.js */
+  :root{
+    --black:#050505; --coal:#0A0A0C; --surface:#101014; --line:#232329; --line-2:#39434C;
+    --paper:#FFFFFF; --ink:#0B0B0D;
+    --violet:#A855F7; --violet-deep:#7C3AED; --violet-soft:#C4B5FD; --violet-dim:rgba(168,85,247,.14);
+    --gray:#8B8B95; --gray-2:#55555E;
+    --ok:#3ECF8E; --warn:#F0B441; --bad:#E5484D;
+    --display:'Unbounded',system-ui,sans-serif;
+    --body:'IBM Plex Sans',-apple-system,'Segoe UI',Roboto,sans-serif;
+    --mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
+    --nav-h:72px; --ease:cubic-bezier(.2,.8,.2,1);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html{scrollbar-width:thin;scrollbar-color:var(--violet-deep) var(--black)}
+  body{background:var(--black);color:#EDEDF2;font-family:var(--body);font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit;cursor:pointer}
+  ::selection{background:var(--violet);color:var(--black)}
+  :focus-visible{outline:2px solid var(--violet);outline-offset:3px}
+  .wrap{max-width:1280px;margin:0 auto;padding:0 clamp(18px,4vw,48px)}
+
+  #err{display:none;position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--nav-h) + 10px);z-index:200;max-width:92vw;border:1px solid var(--bad);background:rgba(229,72,77,.12);color:#ffb4b4;font-family:var(--mono);font-size:12px;line-height:1.6;padding:12px 16px}
+
+  .nav{position:fixed;inset:0 0 auto 0;z-index:100;height:var(--nav-h);display:flex;align-items:center;background:rgba(5,5,5,.9);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  .nav-in{width:100%;max-width:1280px;margin:0 auto;padding:0 clamp(18px,4vw,48px);display:flex;align-items:center;gap:24px}
+  .logo{display:flex;align-items:center;gap:12px;font-family:var(--display);font-weight:700;font-size:15px}
+  .logo svg{width:30px;height:30px;color:#fff;flex-shrink:0}
+  .logo small{font-family:var(--mono);font-weight:400;font-size:10px;letter-spacing:.22em;color:var(--gray)}
+  .nav-links{display:flex;gap:22px;margin-left:auto}
+  .nav-links a{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--gray);padding:6px 2px;border-bottom:2px solid transparent;white-space:nowrap}
+  .nav-links a:hover{color:#fff}
+  .nav-links a.on{color:var(--violet-soft);border-color:var(--violet)}
+  .nav-cta{background:var(--violet);color:var(--black);border:none;font-family:var(--mono);font-weight:600;font-size:12px;letter-spacing:.12em;padding:12px 22px;white-space:nowrap}
+  .nav-cta:hover{background:var(--violet-soft)}
+  .burger{display:none;margin-left:auto;background:none;border:1px solid var(--line);color:#fff;width:42px;height:42px;align-items:center;justify-content:center}
+  .burger svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
+  .mobile-menu{position:fixed;top:var(--nav-h);left:0;right:0;z-index:99;background:var(--coal);border-bottom:1px solid var(--line);display:none;flex-direction:column;padding:12px 24px 20px;max-height:calc(100vh - var(--nav-h));overflow-y:auto}
+  .mobile-menu.open{display:flex}
+  .mobile-menu a{font-family:var(--mono);font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--gray);padding:13px 0;border-bottom:1px solid var(--line)}
+  .mobile-menu a:last-child{border:none;color:var(--violet-soft)}
+  @media (max-width:900px){.nav-links{display:none}.burger{display:flex}}
+
+  .page{padding:calc(var(--nav-h) + clamp(40px,6vw,80px)) 0 clamp(64px,8vw,110px)}
+  .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--violet);margin-bottom:14px}
+  .h2{font-family:var(--display);font-weight:700;font-size:clamp(26px,3.6vw,46px);text-transform:uppercase;line-height:1.12;margin-bottom:16px}
+  .h2 span{color:var(--violet)}
+  .lead{color:var(--gray);font-size:15px;max-width:70ch}
+
+  .req-layout{display:grid;grid-template-columns:1.2fr .8fr;gap:clamp(24px,3vw,44px);align-items:start;margin-top:clamp(28px,4vw,48px)}
+  @media (max-width:1024px){.req-layout{grid-template-columns:1fr}}
+
+  .form-card{background:var(--coal);border:1px solid var(--line);border-top:2px solid var(--violet);padding:clamp(22px,3vw,36px)}
+  .field{margin-bottom:24px}
+  .field-label{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:9px;flex-wrap:wrap}
+  .field-label label{font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#EDEDF2}
+  .field-label .req{color:var(--violet)}
+  .field-hint{font-family:var(--mono);font-size:12px;color:var(--gray)}
+  .field-hint.warn{color:var(--bad)}
+  .control{width:100%;background:var(--black);border:1px solid var(--line-2);color:#EDEDF2;font-family:var(--body);font-size:15px;padding:13px 15px;outline:none;transition:border-color .2s,box-shadow .2s}
+  .control:focus{border-color:var(--violet);box-shadow:0 0 0 3px rgba(168,85,247,.16)}
+  .control[aria-invalid="true"]{border-color:var(--bad);box-shadow:0 0 0 3px rgba(229,72,77,.14)}
+  select.control{cursor:pointer}
+  textarea.control{min-height:180px;resize:vertical;font-family:var(--mono);font-size:13.5px;line-height:1.7}
+  input[type="date"].control{color-scheme:dark;cursor:pointer}
+  .field-row{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  @media (max-width:640px){.field-row{grid-template-columns:1fr}}
+  .contact-wrap{position:relative}
+  .contact-wrap .control{padding-right:118px}
+  .contact-tag{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:4px 9px;border:1px solid var(--line-2);color:var(--gray);pointer-events:none}
+  .contact-tag[data-kind="telegram"]{color:#4CC3FF;border-color:#4CC3FF}
+  .contact-tag[data-kind="email"]{color:var(--warn);border-color:var(--warn)}
+  .contact-tag[data-kind="discord"]{color:var(--violet-soft);border-color:var(--violet)}
+  .contact-tag[data-kind="phone"]{color:var(--ok);border-color:var(--ok)}
+  .contact-tag[data-kind="unknown"]{color:var(--bad);border-color:var(--bad)}
+  .err{display:none;margin-top:8px;font-size:13.5px;color:var(--bad)}
+  .err.show{display:block}
+  .tpl-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  .tpl-row button{font-family:var(--mono);font-size:12px;color:var(--gray);background:none;border:1px solid var(--line);padding:9px 13px}
+  .tpl-row button:hover{color:var(--violet-soft);border-color:var(--violet-deep);background:var(--violet-dim)}
+  .actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .send{position:relative;overflow:hidden;flex:1 1 240px;background:var(--violet);color:var(--black);border:none;font-family:var(--display);font-weight:700;font-size:14px;padding:16px 26px;transition:background .2s,transform .2s}
+  .send:hover:not(:disabled){background:var(--violet-soft);transform:translateY(-2px)}
+  .send:disabled{opacity:.6;cursor:wait}
+  .send .bar{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--black);transition:width 8s linear}
+  .send.busy .bar{width:92%}
+  .ghost{background:none;border:1px solid var(--line-2);color:var(--gray);font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.08em;padding:14px 18px}
+  .ghost:hover{color:#fff;border-color:var(--gray)}
+  .status-line{margin-top:16px;min-height:22px;font-size:14.5px;color:var(--ok)}
+  .status-line.error{color:var(--bad)}
+  .status-line.warn{color:var(--warn)}
+
+  .dm-note{display:none;margin:0 0 20px;padding:16px 18px;border:1px solid var(--warn);background:rgba(240,180,65,.07)}
+  .dm-note.show{display:block}
+  .dm-note b{display:block;font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--warn);margin-bottom:8px}
+  .dm-note p{font-size:13.5px;line-height:1.6;color:#D6D6DE}
+  .dm-note a{display:inline-block;margin-top:12px;font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;border:1.5px solid var(--warn);color:var(--warn);padding:11px 16px}
+  .dm-note a:hover{background:var(--warn);color:#0B0B0D}
+
+  .success{display:none}
+  .success.show{display:block}
+  .stamp{display:inline-block;font-family:var(--display);font-weight:900;font-size:clamp(20px,2.6vw,30px);letter-spacing:.04em;color:var(--ok);border:3px solid var(--ok);padding:10px 22px;transform:rotate(-3deg);margin-bottom:24px}
+  .success h2{font-family:var(--display);font-weight:700;font-size:clamp(20px,2.4vw,28px);margin-bottom:12px}
+  .success h2 span{color:var(--violet)}
+  .success p{color:var(--gray);font-size:15px;max-width:52ch;margin-bottom:20px}
+  .ready-pre{font-family:var(--mono);font-size:13px;line-height:1.7;color:#D6D6DE;background:var(--black);border:1px solid var(--line-2);padding:16px;white-space:pre-wrap;word-break:break-word;margin:0 0 16px}
+  .ready-dm{font-family:var(--mono);font-size:12px;line-height:1.6;color:var(--warn);margin-bottom:16px}
+  .ready-dm a{color:var(--warn);border-bottom:1px solid var(--warn)}
+
+  .privacy{margin-top:22px;padding:14px 16px;border:1px solid var(--line);font-size:13px;color:var(--gray)}
+  .privacy b{color:#EDEDF2}
+
+  .side{display:flex;flex-direction:column;gap:18px;position:sticky;top:calc(var(--nav-h) + 24px)}
+  @media (max-width:1024px){.side{position:static}}
+  .side .panel{background:var(--coal);border:1px solid var(--line);padding:20px 22px}
+  .side h3{font-family:var(--display);font-weight:700;font-size:15px;text-transform:uppercase;margin-bottom:12px}
+  .side ul{list-style:none}
+  .side li{font-size:13.5px;color:var(--gray);padding:7px 0;border-bottom:1px solid var(--line)}
+  .side li:last-child{border:none}
+  .side li b{color:var(--violet-soft);font-weight:600}
+
+  footer{background:var(--black);border-top:1px solid var(--line);padding:40px 0 32px}
+  .foot-meta{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
+  .coords{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--gray-2);line-height:2}
+  .copy{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--gray-2)}
+</style>
+</head>
+<body>
+
+<div id="err" role="alert"></div>
+
+<header class="nav">
+  <div class="nav-in">
+    <a class="logo" href="index.html">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><g fill="currentColor"><ellipse cx="24" cy="14" rx="6" ry="7"/><ellipse cx="24" cy="26" rx="5" ry="6"/><ellipse cx="24" cy="38" rx="7" ry="9"/></g><g stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"><path d="M21 8 C18 3 14 2 11 3"/><path d="M27 8 C30 3 34 2 37 3"/><path d="M19 24 C13 22 9 24 6 28"/><path d="M29 24 C35 22 39 24 42 28"/><path d="M19 30 C14 32 11 36 10 41"/><path d="M29 30 C34 32 37 36 38 41"/></g><circle cx="26" cy="12" r="1.8" fill="#fff"/></svg>
+      МОСАДОВ<small>OSINT и HUMINT</small>
+    </a>
+    <nav class="nav-links" aria-label="Разделы">
+      <a href="index.html">Главная</a>
+      <a href="checklists.html">Чек-листы</a>
+      <a href="services.html">Услуги и цены</a>
+      <a href="glossary.html">Глоссарий</a>
+      <a href="reviews.html">Обзоры</a>
+      <a href="check.html">Тест находимости</a>
+    </nav>
+    <button class="burger" id="burger" aria-label="Меню" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    <a class="nav-cta" href="request.html">Заявка</a>
+  </div>
+</header>
+<nav class="mobile-menu" id="mobileMenu" aria-label="Мобильное меню">
+  <a href="index.html">Главная</a><a href="checklists.html">Чек-листы</a><a href="services.html">Услуги и цены</a>
+  <a href="glossary.html">Глоссарий</a><a href="reviews.html">Обзоры</a><a href="check.html">Тест находимости</a>
+  <a href="request.html">Оставить заявку →</a>
+</nav>
+
+<main class="page">
+  <div class="wrap">
+    <p class="kicker">Приём дел</p>
+    <h1 class="h2">Онлайн-<span>заявка</span></h1>
+    <p class="lead">Заполните лист и нажмите кнопку: текст дела скопируется в буфер, а ниже откроется готовый лист для вставки в чат. Если подключён сервер приёма — заявка уйдёт в Telegram автоматически. Форма не принимает файлы: фото, видео и оригиналы документов идут в личные сообщения.</p>
+
+    <div class="req-layout">
+      <div class="form-card">
+        <form id="reqForm" novalidate>
+          <div class="field-row">
+            <div class="field">
+              <div class="field-label"><label for="fType">Тип задачи</label></div>
+              <select class="control" id="fType">
+                <option>Верификация контента</option>
+                <option>Аудит личной безопасности</option>
+                <option>Расследование</option>
+                <option>Физические аккаунты</option>
+                <option>Фактчекинг для СМИ и юристов</option>
+                <option>Наставничество</option>
+                <option selected>Другое</option>
+              </select>
+            </div>
+            <div class="field">
+              <div class="field-label"><label for="fDeadline">Дедлайн</label><span class="field-hint">если есть</span></div>
+              <input class="control" type="date" id="fDeadline">
+            </div>
+          </div>
+
+          <div class="dm-note" id="dmNote">
+            <b>Нужны доказательства файлами</b>
+            <p>Этот тип задачи работает с оригиналами фото, видео и документов. Форма файлы не принимает: опишите здесь суть без вложений, а сами файлы пришлите в личные сообщения — или напишите сразу туда, сославшись на номер заявки.</p>
+            <a href="https://t.me/mosadov_intelligence" target="_blank" rel="noopener">Написать в личку →</a>
+          </div>
+
+          <div class="field">
+            <div class="field-label"><label for="fContact">Контакт для отчёта <span class="req">*</span></label><span class="field-hint">Telegram, email, Discord, телефон</span></div>
+            <div class="contact-wrap">
+              <input class="control" id="fContact" type="text" autocomplete="off" placeholder="@username, почта или Discord">
+              <span class="contact-tag" id="contactTag" data-kind="">—</span>
+            </div>
+            <p class="err" id="contactErr">Укажите контакт: без него отчёт некуда отправить.</p>
+          </div>
+
+          <div class="field">
+            <div class="field-label"><label for="fText">Суть задачи <span class="req">*</span></label><span class="field-hint" id="counter">0 из 4000, минимум 10</span></div>
+            <div class="tpl-row" id="tplRow" aria-label="Шаблоны заявок"></div>
+            <textarea class="control" id="fText" placeholder="Что нужно найти, проверить или собрать. Чем конкретнее вводные, тем точнее оценка. Файлы не прикрепляйте: доказательства идут в личку."></textarea>
+            <p class="err" id="textErr">Опишите задачу подробнее, минимум 10 символов, или выберите шаблон.</p>
+          </div>
+
+          <div class="actions">
+            <button class="send" type="submit" id="sendBtn"><span id="sendLabel">Собрать и отправить →</span><span class="bar" aria-hidden="true"></span></button>
+            <button class="ghost" type="button" id="resetBtn">Очистить лист</button>
+          </div>
+          <p class="status-line" id="statusLine" role="status" aria-live="polite"></p>
+        </form>
+
+        <div class="success" id="successBox">
+          <div class="stamp">ГОТОВО</div>
+          <h2 id="successTitle">Заявка <span>собрана</span></h2>
+          <p id="successDesc">Текст дела скопирован в буфер. Ниже готовый лист: откройте чат, нажмите «Старт» и вставьте его одним сообщением.</p>
+          <pre class="ready-pre" id="readyText"></pre>
+          <p class="ready-dm" id="readyDm" hidden>Задача с доказательствами: оригиналы фото, видео или документов пришлите в <a href="https://t.me/mosadov_intelligence" target="_blank" rel="noopener">личные сообщения</a> и назовите номер заявки.</p>
+          <div class="actions">
+            <a class="send" style="flex:0 1 auto;display:inline-block;text-align:center" href="https://t.me/mosadov_intelligence" target="_blank" rel="noopener">ОТКРЫТЬ ЛИЧКУ →</a>
+            <button class="ghost" type="button" id="copyAgain">СКОПИРОВАТЬ ЕЩЁ РАЗ</button>
+            <button class="ghost" type="button" id="newCaseBtn">НОВАЯ ЗАЯВКА</button>
+          </div>
+        </div>
+
+        <div class="privacy"><b>Куда уходит:</b> при подключённом сервере текст передаётся исследователю в Telegram автоматически. Без сервера ничего никуда не отправляется: лист копируется локально, а вставляете его вы сами. Черновик живёт только в вашем браузере.</div>
+      </div>
+
+      <aside class="side">
+        <div class="panel">
+          <h3>Как проходит дело</h3>
+          <ul>
+            <li><b>1.</b> Заявка приходит мне в Telegram карточкой дела</li>
+            <li><b>2.</b> В течение 24ч отвечаю: объём, срок, цена</li>
+            <li><b>3.</b> Доказательства вы присылаете в личку, я фиксирую их с датой и хешем</li>
+            <li><b>4.</b> Отдаю PDF: выводы, таймлайн, граф, источники</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>Фото и видео доказательства</h3>
+          <ul>
+            <li><b>Форма файлы не принимает</b> — только текст заявки</li>
+            <li>Верификация, геолокация, deepfake, документы — сразу в личку</li>
+            <li>Шлите оригинал файла, а не пересланную копию</li>
+            <li>Кадр без обрезки: края и метки часто важнее центра</li>
+            <li>В сообщении назовите номер заявки или контакт из формы</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>Границы</h3>
+          <ul>
+            <li>Только открытые источники и добровольные интервью</li>
+            <li>Без взломов, «пробивов» и доступа к чужим аккаунтам</li>
+            <li>Возврат предоплаты, если результат недостижим</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-meta">
+      <div class="coords">55°45'21.4"N 37°37'04.8"E<br>Мосадов, <span id="year"></span></div>
+      <div class="copy">© <span id="year2"></span> Мосадов. Факты проверены.</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  var errBox = document.getElementById('err');
+  function fail(msg){ errBox.textContent = 'Ошибка: ' + msg; errBox.style.display = 'block'; }
+  window.addEventListener('error', function(e){ fail(e.message || 'неизвестная'); });
+
+  /* Необязательно: впиши адрес Railway-бота, и текст будет уходить сам.
+     Пока пусто — локальный режим: копирование + кнопки чата. */
+  var API_URL = '';
+  var DRAFT_KEY = 'mos_case_draft_v6';
+  var VERIF_TYPE = 'Верификация контента';
+  var TG_PERSONAL = 'https://t.me/mosadov_intelligence';
+
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function copyText(t){
+    if (navigator.clipboard && window.isSecureContext){
+      return navigator.clipboard.writeText(t).then(function(){ return true; }, function(){ return legacy(t); });
+    }
+    return Promise.resolve(legacy(t));
+    function legacy(x){
+      var ta = document.createElement('textarea');
+      ta.value = x; ta.setAttribute('readonly','');
+      ta.style.position = 'fixed'; ta.style.top = '-9999px';
+      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, 99999);
+      var ok = false; try { ok = document.execCommand('copy'); } catch(e){}
+      document.body.removeChild(ta); return ok;
+    }
+  }
+
+  var need = ['reqForm','fType','fDeadline','fContact','contactTag','contactErr','tplRow','fText','textErr','counter','sendBtn','sendLabel','resetBtn','statusLine','successBox','successTitle','successDesc','readyText','readyDm','copyAgain','newCaseBtn','dmNote','burger','mobileMenu'];
+  for (var i = 0; i < need.length; i++){
+    if (!$(need[i])){ fail('в разметке нет #' + need[i]); return; }
+  }
+
+  var fType = $('fType'), fDeadline = $('fDeadline'), fContact = $('fContact'), fText = $('fText'),
+      tag = $('contactTag'), counter = $('counter'), status = $('statusLine'),
+      sendBtn = $('sendBtn'), sendLabel = $('sendLabel'),
+      contactErr = $('contactErr'), textErr = $('textErr'),
+      successBox = $('successBox'), readyText = $('readyText'), readyDm = $('readyDm'),
+      successTitle = $('successTitle'), successDesc = $('successDesc'),
+      dmNote = $('dmNote');
+  var state = {busy:false};
+
+  $('year').textContent = new Date().getFullYear();
+  $('year2').textContent = new Date().getFullYear();
+
+  var burger = $('burger'), menu = $('mobileMenu');
+  burger.addEventListener('click', function(){
+    var open = menu.classList.toggle('open');
+    burger.setAttribute('aria-expanded', String(open));
+  });
+  menu.addEventListener('click', function(e){
+    if (e.target.tagName === 'A'){ menu.classList.remove('open'); burger.setAttribute('aria-expanded','false'); }
+  });
+
+  var TPLS = [
+    ['Контрагент','Задача: Due Diligence контрагента.\nПроверить: [компания или ФИО] перед сделкой.\nИнтересует: владельцы, суды, долги, репутация, связи.\nЧто известно: [сайт, ИНН, контакты].'],
+    ['Фото к публикации','Задача: верификация фото к публикации.\nМатериал пришлю в личные сообщения: [сколько файлов, что на них].\nВопросы: оригинал? монтаж? где и когда снято?\nДедлайн: [дата и время].'],
+    ['Цифровой след','Задача: аудит цифрового следа.\nМои данные: [ники, почта, номер].\nЧто хочу: список аккаунтов и упоминаний, план зачистки.'],
+    ['Утечки','Задача: проверка утечек.\nПроверить: [почта или номер].\nЧто хочу: список дампов с датами и план защиты.'],
+    ['Блокчейн','Задача: блокчейн-разведка.\nКошелёк: [адрес и сеть].\nИзвестно: [TXID, скриншоты].\nНайти: точки вывода и владельца.'],
+    ['Мошенник','Задача: собрать данные о мошеннике.\nДанные: [номер, карта, ники].\nЧто произошло: [кратко, даты, суммы].\nСкриншоты переписки пришлю в личные сообщения.']
+  ];
+  $('tplRow').innerHTML = TPLS.map(function(t, idx){ return '<button type="button" data-tpl="'+idx+'">'+esc(t[0])+'</button>'; }).join('');
+  $('tplRow').addEventListener('click', function(e){
+    var b = e.target.closest('[data-tpl]'); if (!b) return;
+    fText.value = TPLS[+b.dataset.tpl][1];
+    textErr.classList.remove('show'); fText.setAttribute('aria-invalid','false');
+    setStatus('Шаблон в листе: заполните поля в скобках и укажите контакт.', 'ok');
+    sync(); updateDm(); fText.focus();
+  });
+
+  function isVerif(){ return fType.value === VERIF_TYPE; }
+  function updateDm(){ dmNote.classList.toggle('show', isVerif()); }
+
+  function detect(v){
+    var s = v.trim();
+    if (!s) return {kind:'', label:'—'};
+    if (/^@?[A-Za-z0-9_]{4,32}$/.test(s) || /t\.me\//i.test(s)) return {kind:'telegram', label:'Telegram'};
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s)) return {kind:'email', label:'Email'};
+    if (/^.{2,32}#\d{4}$/.test(s) || /discord/i.test(s)) return {kind:'discord', label:'Discord'};
+    var d = s.replace(/[^\d]/g,'');
+    if (/^\+?[\d\s\-()]{10,18}$/.test(s) && d.length >= 10 && d.length <= 15) return {kind:'phone', label:'Телефон'};
+    return {kind:'unknown', label:'не распознан'};
+  }
+  function compose(){
+    var t = fText.value.trim();
+    if (fDeadline.value){
+      var p = fDeadline.value.split('-');
+      t += '\nДедлайн: ' + p[2] + '.' + p[1] + '.' + p[0];
+    }
+    if (isVerif()) t += '\nДоказательства: пришлю файлами в личные сообщения.';
+    return t;
+  }
+  function fullMessage(){
+    return 'Заявка (' + fType.value + ')\n\n' + compose() + '\n\nКонтакт для итогового отчёта: ' + fContact.value.trim();
+  }
+  function setStatus(msg, tone){
+    status.textContent = msg || '';
+    status.className = 'status-line' + (tone === 'error' ? ' error' : tone === 'warn' ? ' warn' : '');
+  }
+
+  var draftTimer = null;
+  function sync(){
+    var d = detect(fContact.value);
+    tag.dataset.kind = d.kind; tag.textContent = d.label;
+    var len = fText.value.length;
+    counter.textContent = len + ' из 4000, минимум 10';
+    counter.classList.toggle('warn', len > 4000 || (len > 0 && len < 10));
+    clearTimeout(draftTimer);
+    draftTimer = setTimeout(function(){
+      try { localStorage.setItem(DRAFT_KEY, JSON.stringify({t:fType.value, d:fDeadline.value, c:fContact.value, x:fText.value})); } catch(e){}
+    }, 400);
+  }
+  function restore(){
+    try {
+      var raw = localStorage.getItem(DRAFT_KEY); if (!raw) return;
+      var d = JSON.parse(raw); if (!d || (!d.x && !d.c)) return;
+      fType.value = d.t || 'Другое'; fDeadline.value = d.d || ''; fContact.value = d.c || ''; fText.value = d.x || '';
+      setStatus('Черновик восстановлен.', 'warn');
+    } catch(e){}
+  }
+  function clearDraft(){ try { localStorage.removeItem(DRAFT_KEY); } catch(e){} }
+
+  function validate(){
+    var ok = true;
+    var cBad = fContact.value.trim().length < 3;
+    contactErr.classList.toggle('show', cBad);
+    fContact.setAttribute('aria-invalid', String(cBad));
+    if (cBad) ok = false;
+    var t = fText.value.trim();
+    var tBad = t.length < 10 || t.length > 4000;
+    textErr.textContent = t.length > 4000 ? 'Слишком длинно: максимум 4000 символов.' : 'Опишите задачу подробнее, минимум 10 символов, или выберите шаблон.';
+    textErr.classList.toggle('show', tBad);
+    fText.setAttribute('aria-invalid', String(tBad));
+    if (tBad) ok = false;
+    return ok;
+  }
+
+  function showSuccess(mode, id){
+    readyText.textContent = fullMessage();
+    readyDm.hidden = !isVerif();
+    $('reqForm').style.display = 'none';
+    successBox.classList.add('show');
+    if (mode === 'api'){
+      successTitle.innerHTML = 'Дело <span>#' + String(id).padStart(4,'0') + '</span> открыто';
+      successDesc.textContent = 'Заявка у исследователя. Ответ придёт на указанный контакт в течение 24 часов.';
+    } else {
+      successTitle.innerHTML = 'Заявка <span>собрана</span>';
+      successDesc.textContent = 'Текст дела скопирован в буфер. Откройте чат, нажмите «Старт» и вставьте лист одним сообщением. Если буфер не сработал — текст виден ниже, выдели и скопируй руками.';
+    }
+    clearDraft();
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  function localFinish(){
+    copyText(fullMessage()).then(function(ok){
+      setStatus(ok ? 'Лист скопирован. Вставь его в чат.' : 'Не удалось скопировать: текст виден ниже, выдели и скопируй руками.', ok ? 'ok' : 'warn');
+      showSuccess('local');
+    });
+  }
+
+  $('reqForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    if (state.busy) return;
+    if (!validate()){ setStatus('Проверьте отмеченные поля.', 'error'); return; }
+    if (API_URL && API_URL.indexOf('ТВОЙ') === -1){
+      state.busy = true; sendBtn.disabled = true; sendBtn.classList.add('busy'); sendLabel.textContent = 'Передаю…';
+      setStatus('Передача дела…', 'ok');
+      fetch(API_URL, {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({type:fType.value, contact:fContact.value.trim(), text:compose()})
+      })
+      .then(function(r){ return r.json().catch(function(){ return null; }).then(function(j){ return {s:r.status, j:j}; }); })
+      .then(function(res){
+        state.busy = false; sendBtn.disabled = false; sendBtn.classList.remove('busy'); sendLabel.textContent = 'Собрать и отправить →';
+        if (res.j && res.j.ok){ copyText(fullMessage()); showSuccess('api', res.j.id); }
+        else localFinish();
+      })
+      .catch(function(){
+        state.busy = false; sendBtn.disabled = false; sendBtn.classList.remove('busy'); sendLabel.textContent = 'Собрать и отправить →';
+        localFinish();
+      });
+    } else {
+      localFinish();
+    }
+  });
+
+  $('copyAgain').addEventListener('click', function(){
+    var b = this;
+    copyText(readyText.textContent).then(function(ok){
+      b.textContent = ok ? 'СКОПИРОВАНО' : 'НЕ ВЫШЛО';
+      setTimeout(function(){ b.textContent = 'СКОПИРОВАТЬ ЕЩЁ РАЗ'; }, 1600);
+    });
+  });
+  function resetSheet(){
+    fType.value = 'Другое'; fDeadline.value = ''; fContact.value = ''; fText.value = '';
+    $('reqForm').style.display = ''; successBox.classList.remove('show');
+    contactErr.classList.remove('show'); textErr.classList.remove('show');
+    fContact.setAttribute('aria-invalid','false'); fText.setAttribute('aria-invalid','false');
+    setStatus(''); clearDraft(); sync(); updateDm(); fContact.focus();
+  }
+  $('newCaseBtn').addEventListener('click', resetSheet);
+  $('resetBtn').addEventListener('click', resetSheet);
+
+  fType.addEventListener('change', function(){ sync(); updateDm(); });
+  fDeadline.addEventListener('change', sync);
+  fContact.addEventListener('input', function(){ contactErr.classList.remove('show'); fContact.setAttribute('aria-invalid','false'); sync(); });
+  fText.addEventListener('input', function(){ textErr.classList.remove('show'); fText.setAttribute('aria-invalid','false'); sync(); });
+
+  /* Подстановка услуги из ссылки services.html?type=… */
+  try {
+    var type = new URLSearchParams(location.search).get('type');
+    if (type){
+      var opt = Array.prototype.filter.call(fType.options, function(o){ return o.text === type; })[0];
+      if (opt) fType.value = opt.value;
+      else if (!fText.value.trim()) fText.value = 'Задача: ' + type + '.\n';
+      updateDm();
+    }
+  } catch(e){}
+
+  restore(); sync(); updateDm();
+})();
+</script>
+</body>
+</html>

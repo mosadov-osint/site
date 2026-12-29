@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Обзоры инструментов OSINT — Мосадов</title>
+<meta name="description" content="Честные разборы 18 инструментов OSINT: плюсы, минусы, вердикт, где применяется.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#050505">
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css">
+<style>
+  .page{padding:calc(var(--nav-h) + clamp(40px,6vw,80px)) 0 clamp(64px,8vw,110px)}
+  .r-header{margin-bottom:clamp(36px,5vw,64px);padding-bottom:clamp(28px,4vw,48px);border-bottom:2px solid var(--line)}
+  .r-header .meta{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--violet);margin-bottom:16px}
+  .r-header h1{font-family:var(--display);font-weight:900;font-size:clamp(40px,7vw,92px);line-height:.95;text-transform:uppercase;letter-spacing:-.02em;margin-bottom:18px}
+  .r-header h1 span{color:var(--violet)}
+  .r-header p{font-size:15px;line-height:1.65;color:var(--gray);max-width:64ch}
+  .r-filters{display:flex;border-bottom:2px solid var(--line);margin-bottom:22px;overflow-x:auto;scrollbar-width:none}
+  .r-filters::-webkit-scrollbar{display:none}
+  .r-filters button{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--gray);background:none;border:none;border-bottom:3px solid transparent;padding:14px 18px;cursor:pointer;white-space:nowrap;transition:color .2s,border-color .2s}
+  .r-filters button:hover{color:#fff}
+  .r-filters button.on{color:var(--violet-soft);border-bottom-color:var(--violet)}
+  .r-filters button .n{margin-left:6px;opacity:.5;font-size:10px}
+  .r-search{position:relative;margin-bottom:clamp(24px,3vw,40px)}
+  .r-search::before{content:"SEARCH>";position:absolute;left:16px;top:50%;transform:translateY(-50%);font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--violet);pointer-events:none}
+  .r-search input{width:100%;background:var(--coal);border:2px solid var(--line-2);color:#EDEDF2;font-family:var(--mono);font-size:14px;padding:15px 16px 15px 110px;outline:none;transition:border-color .2s}
+  .r-search input::placeholder{color:var(--gray-2)}
+  .r-search input:focus{border-color:var(--violet)}
+
+  /* Плашки: чёрные и фиолетовые вразброс, фиолетовых меньше */
+  .r-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px}
+  .r-card{background:#0c0c0f;border:1.5px solid var(--line-2);color:#EDEDF2;padding:clamp(22px,3vw,30px);display:flex;flex-direction:column;transition:border-color .2s,transform .2s}
+  .r-card:hover{border-color:var(--violet);transform:translateY(-3px)}
+  .r-card.vio{background:var(--violet);border-color:var(--violet);color:#0B0B0D}
+  .r-card.vio:hover{border-color:#0B0B0D}
+  .r-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+  .r-card h3{font-family:var(--display);font-weight:700;font-size:clamp(17px,2.1vw,23px);text-transform:uppercase;line-height:1.15}
+  .r-price{font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;padding:6px 11px;border:1.5px solid var(--violet-soft);color:var(--violet-soft);white-space:nowrap}
+  .r-card.vio .r-price{border-color:#0B0B0D;color:#0B0B0D}
+  .r-meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .r-cat,.r-verdict{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;padding:4px 9px;border:1px solid var(--gray-2);color:var(--gray)}
+  .r-verdict{border-color:var(--violet-soft);color:var(--violet-soft);font-weight:600}
+  .r-card.vio .r-cat{border-color:rgba(0,0,0,.4);color:rgba(0,0,0,.7)}
+  .r-card.vio .r-verdict{border-color:#0B0B0D;color:#0B0B0D}
+  .r-stars{display:flex;gap:4px;margin-bottom:14px}
+  .r-stars i{width:17px;height:17px;background:var(--violet-soft);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);opacity:.22}
+  .r-stars i.on{opacity:1}
+  .r-card.vio .r-stars i{background:#0B0B0D}
+  .r-use{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--violet-soft);margin-bottom:12px}
+  .r-card.vio .r-use{color:#0B0B0D}
+  .r-desc{font-size:14px;line-height:1.6;margin-bottom:16px;color:#D6D6DE}
+  .r-card.vio .r-desc{color:rgba(0,0,0,.8)}
+  .r-pros b,.r-cons b{display:block;font-family:var(--mono);font-size:9px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px}
+  .r-pros{margin-bottom:12px}
+  .r-pros b{color:var(--ok)}
+  .r-cons b{color:var(--bad)}
+  .r-card.vio .r-pros b{color:#064e30}
+  .r-card.vio .r-cons b{color:#7f1d1d}
+  .r-pros ul,.r-cons ul{list-style:none;padding:0}
+  .r-pros li,.r-cons li{font-size:13px;line-height:1.55;padding:3px 0 3px 18px;position:relative;color:#C9C9D2}
+  .r-card.vio .r-pros li,.r-card.vio .r-cons li{color:rgba(0,0,0,.8)}
+  .r-pros li::before{content:"+";position:absolute;left:0;color:var(--ok);font-weight:700;font-family:var(--mono)}
+  .r-cons li::before{content:"−";position:absolute;left:0;color:var(--bad);font-weight:700;font-family:var(--mono)}
+  .r-card.vio .r-pros li::before{color:#064e30}
+  .r-card.vio .r-cons li::before{color:#7f1d1d}
+  .r-link{display:inline-block;margin-top:auto;font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#EDEDF2;border:1.5px solid var(--line-2);padding:12px 18px;text-align:center;transition:all .2s}
+  .r-link:hover{background:var(--violet);border-color:var(--violet);color:#0B0B0D}
+  .r-card.vio .r-link{color:#0B0B0D;border-color:#0B0B0D}
+  .r-card.vio .r-link:hover{background:#0B0B0D;color:var(--violet-soft)}
+  .r-empty{padding:56px 20px;text-align:center;color:var(--gray);font-size:14px;border:2px solid var(--line);grid-column:1/-1}
+  .r-empty b{display:block;font-family:var(--display);font-size:20px;color:#fff;margin-bottom:8px;text-transform:uppercase}
+  @media (max-width:640px){.r-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="nav">
+  <div class="nav-in">
+    <a class="logo" href="index.html">МОСАДОВ<small>OSINT и HUMINT</small></a>
+    <nav class="nav-links" aria-label="Разделы">
+      <a href="index.html">Главная</a>
+      <a href="checklists.html">Чек-листы</a>
+      <a href="services.html">Услуги и цены</a>
+      <a href="glossary.html">Глоссарий</a>
+      <a href="reviews.html" class="on">Обзоры</a>
+      <a href="check.html">Тест находимости</a>
+    </nav>
+    <button class="burger" id="burger" aria-label="Меню" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    <a class="nav-cta" href="request.html">Заявка</a>
+  </div>
+</header>
+<nav class="mobile-menu" id="mobileMenu" aria-label="Мобильное меню">
+  <a href="index.html">Главная</a><a href="checklists.html">Чек-листы</a><a href="services.html">Услуги и цены</a>
+  <a href="glossary.html">Глоссарий</a><a href="reviews.html">Обзоры</a><a href="check.html">Тест находимости</a>
+  <a href="request.html">Оставить заявку →</a>
+</nav>
+
+<main class="page">
+  <div class="wrap">
+    <div class="r-header">
+      <div class="meta">Честные разборы</div>
+      <h1>18 <span>инструментов</span></h1>
+      <p>То, чем пользуюсь сам. Без рекламы и партнёрских ссылок: плюсы, минусы, вердикт и где именно инструмент работает в моих делах.</p>
+    </div>
+    <div class="r-filters" id="rFilters" role="group" aria-label="Категории"></div>
+    <div class="r-search"><input type="search" id="rSearch" placeholder="Поиск инструмента…" autocomplete="off" aria-label="Поиск инструмента"></div>
+    <div class="r-grid" id="rGrid"></div>
+    <div class="r-empty" id="rEmpty" hidden><b>Ничего не нашлось</b>Попробуйте другой запрос или сбросьте фильтр.</div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-meta">
+      <div class="coords">55°45'21.4"N 37°37'04.8"E<br>Мосадов, <span data-year></span></div>
+      <canvas id="cubes" width="218" height="90" aria-label="Матрица кубов"></canvas>
+      <div class="copy">© <span data-year></span> Мосадов. Факты проверены.</div>
+    </div>
+  </div>
+</footer>
+
+<script src="site.js"></script>
+<script>
+(function(){
+  'use strict';
+  /* vio:1 — фиолетовая плашка; расставлены вразброс, их меньше */
+  var TOOLS = [
+    {c:'search',t:'Namechk',p:'free',r:4,w:'Никнейм-разведка, аудит следа',d:'Проверка занятости ника на 100+ площадках. Быстрый старт никнейм-разведки.',pros:['Много площадок','Быстрый результат','Бесплатно'],cons:['Нет глубокого анализа','Не все площадки актуальны'],u:'https://namechk.com'},
+    {c:'search',t:'Sherlock',p:'free',r:5,w:'Никнейм-разведка, досье',d:'CLI-поиск ника на 300+ площадках. Открытый код, можно хостить у себя.',pros:['Огромное покрытие','Открытый код','Точные совпадения'],cons:['Нужен Python','Нет GUI'],u:'https://github.com/sherlock-project/sherlock'},
+    {c:'archive',t:'Wayback Machine',p:'free',r:5,w:'Поиск удалённого, верификация',d:'Архив интернета: копии страниц с 1996 года. Незаменим для удалённого контента.',pros:['Огромный архив','API для автоматизации','Надёжный источник'],cons:['Не всё сохранено','Задержка индексации'],u:'https://web.archive.org'},
+    {c:'archive',t:'archive.ph',p:'free',r:4,vio:1,w:'Фиксация доказательств',d:'Архив с акцентом на новости и соцсети. Сохраняет то, что блокирует Wayback.',pros:['Сохраняет блокированное','Быстрое сохранение','Постоянные ссылки'],cons:['Меньший объём','Иногда недоступен'],u:'https://archive.ph'},
+    {c:'archive',t:'Google Cache',p:'free',r:3,w:'Быстрая сверка страниц',d:'Последняя сохранённая версия страницы. Быстро, но функция постепенно уходит.',pros:['Быстрый доступ','Прямая ссылка','Интеграция с поиском'],cons:['Нестабильно','Короткий срок хранения'],u:'https://www.google.com'},
+    {c:'verify',t:'TinEye',p:'freemium',r:4,w:'Верификация фото',d:'Обратный поиск изображений: первоисточник и все места публикации кадра.',pros:['Точный поиск оригинала','Отслеживание использования','API'],cons:['Меньше результатов, чем у Яндекс','Платные лимиты'],u:'https://tineye.com'},
+    {c:'verify',t:'Yandex Images',p:'free',r:5,w:'Верификация, поиск профилей',d:'Обратный поиск с лучшим покрытием рунета и соцсетей СНГ.',pros:['Лучшее покрытие СНГ','Находит профили ВК и ОК','Бесплатно'],cons:['Слабее на западных площадках','Интерфейс на русском'],u:'https://yandex.ru/images/'},
+    {c:'verify',t:'FotoForensics',p:'free',r:4,w:'Анализ монтажа',d:'Анализ ошибок сжатия (ELA): какие части фото редактировались.',pros:['Быстрый анализ ELA','Наглядная визуализация','Бесплатно'],cons:['Только JPEG','Требует интерпретации'],u:'https://fotoforensics.com'},
+    {c:'leak',t:'Have I Been Pwned',p:'free',r:5,vio:1,w:'Проверка утечек, аудит',d:'Проверка почты и телефона по известным утечкам. Золотой стандарт первого шага.',pros:['Огромная база','API','Доверие сообщества'],cons:['Не все утечки включены','Только факт, без деталей'],u:'https://haveibeenpwned.com'},
+    {c:'leak',t:'DeHashed',p:'paid',r:4,w:'Глубокий поиск утечек',d:'Поиск по утечкам с просмотром паролей и хешей. Платный, но глубокий.',pros:['Глубокий поиск','Просмотр паролей','Актуальные базы'],cons:['Платный','Требует осторожности'],u:'https://dehashed.com'},
+    {c:'corp',t:'ЕГРЮЛ и ЕГРИП',p:'free',r:5,w:'Проверка контрагентов РФ',d:'Официальные реестры юрлиц и ИП. Первичная проверка любого контрагента.',pros:['Официальный источник','Бесплатно','Полные данные'],cons:['Только РФ','История изменений ограничена'],u:'https://egrul.nalog.ru'},
+    {c:'corp',t:'Картотека арбитражных дел',p:'free',r:5,w:'Споры компаний',d:'База судебных дел арбитражных судов РФ: реальные конфликты и суммы.',pros:['Полное покрытие','Бесплатно','История дел'],cons:['Только арбитраж','Сложный поиск'],u:'https://kad.arbitr.ru'},
+    {c:'corp',t:'Rusprofile',p:'freemium',r:4,w:'Экспресс-анализ компаний',d:'Агрегатор данных о компаниях РФ: реестры, суды, связи, финансы.',pros:['Удобный интерфейс','Связи компаний','История изменений'],cons:['Платные отчёты','Не всё бесплатно'],u:'https://www.rusprofile.ru'},
+    {c:'chain',t:'Blockchain Explorer',p:'free',r:4,w:'Блокчейн-разведка',d:'Просмотр транзакций Bitcoin, Ethereum и других сетей. База крипто-дел.',pros:['Публичные данные','История транзакций','Бесплатно'],cons:['Нет атрибуции','Сложно для новичков'],u:'https://blockchain.com/explorer'},
+    {c:'chain',t:'Chainalysis Reports',p:'free',r:4,vio:1,w:'Оценка рисков адресов',d:'Публичная аналитика блокчейн-преступности и рейтинги скам-адресов.',pros:['Авторитетные данные','Рейтинги скама','Исследования'],cons:['Полная версия платная','Английский'],u:'https://www.chainalysis.com'},
+    {c:'social',t:'Social Searcher',p:'freemium',r:3,w:'Мониторинг упоминаний',d:'Поиск упоминаний в соцсетях в реальном времени по словам и никам.',pros:['Реальное время','Много соцсетей','Уведомления'],cons:['Ограничения бесплатной версии','Шумные результаты'],u:'https://www.social-searcher.com'},
+    {c:'social',t:'Maltego',p:'freemium',r:5,w:'Граф связей, досье',d:'Визуализация связей: люди, компании, домены, соцсети. Стандарт индустрии.',pros:['Мощная визуализация','Много трансформов','Стандарт индустрии'],cons:['Сложное обучение','Платные трансформы'],u:'https://www.maltego.com'},
+    {c:'method',t:'Obsidian',p:'free',r:5,w:'Ведение дел и заметок',d:'База знаний для связывания заметок, источников и выводов по делу.',pros:['Связи между заметками','Локальное хранение','Плагины'],cons:['Требует настройки','Кривая обучения'],u:'https://obsidian.md'}
+  ];
+  var CATS = {all:'Все', search:'Поиск по никам', archive:'Архивы', verify:'Верификация', leak:'Утечки', corp:'Компании', chain:'Блокчейн', social:'Соцсети', method:'Методология'};
+  function verdict(r){ return r >= 5 ? 'РАБОЧАЯ ЛОШАДКА' : r === 4 ? 'КРЕПКИЙ' : r === 3 ? 'С ОГОВОРКАМИ' : 'НИШЕВЫЙ'; }
+  var state = {cat:'all', q:''};
+  var filters = document.getElementById('rFilters'), grid = document.getElementById('rGrid'),
+      empty = document.getElementById('rEmpty'), search = document.getElementById('rSearch');
+
+  function renderFilters(){
+    filters.innerHTML = Object.keys(CATS).map(function(k){
+      var n = k === 'all' ? TOOLS.length : TOOLS.filter(function(t){ return t.c === k; }).length;
+      return '<button data-cat="'+k+'" class="'+(state.cat===k?'on':'')+'" aria-pressed="'+(state.cat===k)+'">'+CATS[k]+'<span class="n">'+n+'</span></button>';
+    }).join('');
+  }
+  function renderGrid(){
+    var q = state.q.trim().toLowerCase();
+    var rows = TOOLS.filter(function(t){
+      if (state.cat !== 'all' && t.c !== state.cat) return false;
+      if (!q) return true;
+      return (t.t + ' ' + t.d + ' ' + t.w + ' ' + CATS[t.c]).toLowerCase().indexOf(q) !== -1;
+    });
+    empty.hidden = rows.length > 0;
+    grid.style.display = rows.length ? '' : 'none';
+    grid.innerHTML = rows.map(function(t){
+      var stars = '';
+      for (var i = 1; i <= 5; i++) stars += '<i class="'+(i<=t.r?'on':'')+'"></i>';
+      return '<article class="r-card'+(t.vio?' vio':'')+'">'+
+        '<div class="r-card-head"><h3>'+MOS.esc(t.t)+'</h3><span class="r-price '+t.p+'">'+(t.p==='free'?'БЕСПЛАТНО':t.p==='paid'?'ПЛАТНЫЙ':'FREEMIUM')+'</span></div>'+
+        '<div class="r-meta"><span class="r-cat">'+CATS[t.c]+'</span><span class="r-verdict">'+verdict(t.r)+'</span></div>'+
+        '<div class="r-stars">'+stars+'</div>'+
+        '<div class="r-use">Где применяю: '+MOS.esc(t.w)+'</div>'+
+        '<p class="r-desc">'+MOS.esc(t.d)+'</p>'+
+        '<div class="r-pros"><b>Плюсы</b><ul>'+t.pros.map(function(p){ return '<li>'+MOS.esc(p)+'</li>'; }).join('')+'</ul></div>'+
+        '<div class="r-cons"><b>Минусы</b><ul>'+t.cons.map(function(c){ return '<li>'+MOS.esc(c)+'</li>'; }).join('')+'</ul></div>'+
+        '<a class="r-link" href="'+MOS.esc(t.u)+'" target="_blank" rel="noopener">ОТКРЫТЬ →</a>'+
+        '</article>';
+    }).join('');
+  }
+  filters.addEventListener('click', function(e){
+    var b = e.target.closest('button[data-cat]'); if (!b) return;
+    state.cat = b.dataset.cat; renderFilters(); renderGrid();
+  });
+  search.addEventListener('input', function(){ state.q = search.value; renderGrid(); });
+  renderFilters(); renderGrid();
+})();
+</script>
+</body>
+</html>

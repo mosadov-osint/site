@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Глоссарий OSINT — Мосадов</title>
+<meta name="description" content="50 терминов OSINT и HUMINT: индекс дела с номерами, где применяется и пример из практики.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#050505">
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css">
+<style>
+  .page{padding:calc(var(--nav-h) + clamp(40px,6vw,80px)) 0 clamp(64px,8vw,110px)}
+  .g-header{margin-bottom:clamp(36px,5vw,64px);padding-bottom:clamp(28px,4vw,48px);border-bottom:2px solid var(--line)}
+  .g-header .meta{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--violet);margin-bottom:16px}
+  .g-header h1{font-family:var(--display);font-weight:900;font-size:clamp(40px,7vw,92px);line-height:.95;text-transform:uppercase;letter-spacing:-.02em;margin-bottom:18px}
+  .g-header h1 span{color:var(--violet)}
+  .g-header p{font-size:15px;line-height:1.65;color:var(--gray);max-width:64ch}
+  .g-filters{display:flex;border-bottom:2px solid var(--line);margin-bottom:22px;overflow-x:auto;scrollbar-width:none}
+  .g-filters::-webkit-scrollbar{display:none}
+  .g-filters button{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--gray);background:none;border:none;border-bottom:3px solid transparent;padding:14px 18px;cursor:pointer;white-space:nowrap;transition:color .2s,border-color .2s}
+  .g-filters button:hover{color:#fff}
+  .g-filters button.on{color:var(--violet-soft);border-bottom-color:var(--violet)}
+  .g-filters button .n{margin-left:6px;opacity:.5;font-size:10px}
+  .g-search{position:relative;margin-bottom:clamp(24px,3vw,40px)}
+  .g-search::before{content:"SEARCH>";position:absolute;left:16px;top:50%;transform:translateY(-50%);font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--violet);pointer-events:none}
+  .g-search input{width:100%;background:var(--coal);border:2px solid var(--line-2);color:#EDEDF2;font-family:var(--mono);font-size:14px;padding:15px 16px 15px 110px;outline:none;transition:border-color .2s}
+  .g-search input::placeholder{color:var(--gray-2)}
+  .g-search input:focus{border-color:var(--violet)}
+
+  /* Индекс дела: строки, а не карточки */
+  .g-list{border-top:2px solid var(--line)}
+  .g-row{border-bottom:1px solid var(--line);transition:background .2s}
+  .g-row.open{background:var(--coal)}
+  .g-head{display:grid;grid-template-columns:52px 1fr auto auto;gap:14px;align-items:center;width:100%;text-align:left;background:none;border:none;padding:18px 6px;cursor:pointer}
+  .g-head:hover{background:var(--violet-dim)}
+  .g-num{font-family:var(--mono);font-size:12px;letter-spacing:.1em;color:var(--violet)}
+  .g-term{font-family:var(--display);font-weight:700;font-size:clamp(16px,2.2vw,24px);text-transform:uppercase;line-height:1.2;color:#EDEDF2}
+  .g-row.open .g-term{color:var(--violet-soft)}
+  .g-cat{font-family:var(--mono);font-size:9px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--gray);border:1px solid var(--line-2);padding:5px 9px;white-space:nowrap}
+  .g-row.open .g-cat{color:var(--violet-soft);border-color:var(--violet-deep)}
+  .g-pm{width:22px;height:22px;position:relative}
+  .g-pm::before,.g-pm::after{content:"";position:absolute;background:var(--violet);transition:transform .3s var(--ease)}
+  .g-pm::before{left:0;right:0;top:10px;height:2px}
+  .g-pm::after{top:0;bottom:0;left:10px;width:2px}
+  .g-row.open .g-pm::after{transform:scaleY(0)}
+  .g-body{display:none;padding:0 6px 24px 66px}
+  .g-row.open .g-body{display:block;animation:up .35s var(--ease) both}
+  .g-use{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--violet);margin-bottom:12px}
+  .g-def{font-size:14.5px;line-height:1.65;color:#D6D6DE;margin-bottom:14px;max-width:70ch}
+  .g-example{background:var(--black);border-left:3px solid var(--violet);padding:14px 16px;font-family:var(--mono);font-size:12.5px;line-height:1.65;color:var(--gray)}
+  .g-example b{display:block;font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--violet-soft);margin-bottom:7px}
+  .g-empty{padding:56px 20px;text-align:center;color:var(--gray);font-size:14px;border:2px solid var(--line)}
+  .g-empty b{display:block;font-family:var(--display);font-size:20px;color:#fff;margin-bottom:8px;text-transform:uppercase}
+  @media (max-width:640px){
+    .g-head{grid-template-columns:38px 1fr auto;gap:10px}
+    .g-cat{display:none}
+    .g-body{padding-left:48px}
+  }
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="nav">
+  <div class="nav-in">
+    <a class="logo" href="index.html">МОСАДОВ<small>OSINT и HUMINT</small></a>
+    <nav class="nav-links" aria-label="Разделы">
+      <a href="index.html">Главная</a>
+      <a href="checklists.html">Чек-листы</a>
+      <a href="services.html">Услуги и цены</a>
+      <a href="glossary.html" class="on">Глоссарий</a>
+      <a href="reviews.html">Обзоры</a>
+      <a href="check.html">Тест находимости</a>
+    </nav>
+    <button class="burger" id="burger" aria-label="Меню" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    <a class="nav-cta" href="request.html">Заявка</a>
+  </div>
+</header>
+<nav class="mobile-menu" id="mobileMenu" aria-label="Мобильное меню">
+  <a href="index.html">Главная</a><a href="checklists.html">Чек-листы</a><a href="services.html">Услуги и цены</a>
+  <a href="glossary.html">Глоссарий</a><a href="reviews.html">Обзоры</a><a href="check.html">Тест находимости</a>
+  <a href="request.html">Оставить заявку →</a>
+</nav>
+
+<main class="page">
+  <div class="wrap">
+    <div class="g-header">
+      <div class="meta">Словарь языка разведки</div>
+      <h1>Глоссарий <span>OSINT</span></h1>
+      <p>50 терминов в формате индекса дела: номер, термин, где применяется. Клик по строке раскрывает определение и пример из практики.</p>
+    </div>
+    <div class="g-filters" id="gFilters" role="group" aria-label="Категории"></div>
+    <div class="g-search"><input type="search" id="gSearch" placeholder="Поиск термина…" autocomplete="off" aria-label="Поиск термина"></div>
+    <div class="g-list" id="gList"></div>
+    <div class="g-empty" id="gEmpty" hidden><b>Ничего не нашлось</b>Попробуйте другой запрос или сбросьте фильтр.</div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-meta">
+      <div class="coords">55°45'21.4"N 37°37'04.8"E<br>Мосадов, <span data-year></span></div>
+      <canvas id="cubes" width="218" height="90" aria-label="Матрица кубов"></canvas>
+      <div class="copy">© <span data-year></span> Мосадов. Факты проверены.</div>
+    </div>
+  </div>
+</footer>
+
+<script src="site.js"></script>
+<script>
+(function(){
+  'use strict';
+  var TERMS = [
+    {c:'base',t:'OSINT',u:'Любое дело, любой отчёт',d:'Разведка по открытым источникам: соцсети, реестры, архивы, утечки, метаданные.',e:'Досье собрано без единого взлома: только открытые площадки и перекрёстная проверка.'},
+    {c:'base',t:'HUMINT',u:'Когда открытых данных мало',d:'Разведка через человеческие источники: интервью, наблюдение, работа с контекстом.',e:'Разговор с бывшим коллегой объекта подтвердил связь, которую не было видно в сети.'},
+    {c:'base',t:'Досье',u:'Расследования, наставничество',d:'Профиль человека или компании: аккаунты, связи, места, факты с доказательствами.',e:'Досье на 40 страниц: граф связей, таймлайн, 120 источников.'},
+    {c:'base',t:'Граф связей',u:'Расследования, экспертиза',d:'Визуализация связей: узлы — люди и компании, рёбра — отношения.',e:'Граф показал трёх номиналов и одного реального бенефициара за пятью юрлицами.'},
+    {c:'base',t:'Верификация',u:'СМИ, юристы, публикации',d:'Проверка подлинности контента: оригинал, место, время, монтаж.',e:'Фото «с места событий» оказалось кадром трёхлетней давности из другой страны.'},
+    {c:'base',t:'Уровень уверенности',u:'Каждый вывод отчёта',d:'Высокий (два источника), средний (один надёжный), низкий (косвенные признаки).',e:'Вывод о бенефициаре — высокий; о связи с офшором — средний.'},
+    {c:'base',t:'Перекрёстная проверка',u:'Методология всех дел',d:'Подтверждение факта двумя независимыми источниками.',e:'Дата подтверждена архивом и кэшем поисковика одновременно.'},
+    {c:'base',t:'Цепочка владения',u:'Экспертиза для дела',d:'История доказательства: кто, когда и как его получил и передавал.',e:'Скриншот заверен, цепочка описана в справке — суд принял доказательство.'},
+    {c:'base',t:'Хеш-сумма файла',u:'Фиксация доказательств',d:'Цифровой отпечаток файла: доказывает неизменность с момента фиксации.',e:'Хеш видео совпал в суде через полгода после фиксации.'},
+    {c:'base',t:'OPSEC',u:'Защита клиента и себя',d:'Оперативная безопасность: не раскрыть факт проверки, клиента и методы.',e:'Объект не узнал о деле: проверка велась с отдельных сессий без подписок.'},
+    {c:'social',t:'Никнейм-разведка',u:'Аудит следа, досье',d:'Поиск аккаунтов человека по уникальному нику на десятках площадок.',e:'Один ник привёл к 14 аккаунтам: от форума 2012 года до закрытого канала.'},
+    {c:'social',t:'Обратный поиск изображения',u:'Верификация фото',d:'Поиск первоисточника кадра через TinEye, Yandex Images, Google Lens.',e:'Оригинал нашёлся в блоге 2019 года — свежее фото оказалось старым.'},
+    {c:'social',t:'Метаданные (EXIF)',u:'Верификация, геолокация',d:'Скрытые данные файла: дата, камера, GPS. Часто стираются соцсетями.',e:'EXIF дал координаты с точностью до 3 метров — место съёмки установлено.'},
+    {c:'social',t:'Архивы и кэши',u:'Поиск удалённого',d:'Копии удалённых страниц: Wayback Machine, Google Cache, archive.ph.',e:'Удалённый пост нашёлся в трёх архивах с разной глубиной сохранения.'},
+    {c:'social',t:'Цифровой след',u:'Аудит, защита',d:'Все упоминания человека в сети: аккаунты, посты, комментарии, регистрации.',e:'Аудит показал 47 упоминаний на 12 площадках, о которых клиент не помнил.'},
+    {c:'social',t:'WHOIS и домены',u:'Проверка компаний и сайтов',d:'Данные о домене: регистратор, даты, контакты, DNS.',e:'Домен «магазина» зарегистрирован за 9 дней до старта рекламы — классика скама.'},
+    {c:'social',t:'Субдомены',u:'Разведка инфраструктуры',d:'Дочерние адреса сайта: dev, test, admin — часто открытые сервисы.',e:'На dev-субдомене нашлась панель админки с паролями из утечки подрядчика.'},
+    {c:'social',t:'Паст-сайты',u:'Поиск утечек кода и ключей',d:'Площадки вроде Pastebin, куда сливают логи, ключи и куски кода.',e:'В пасте лежал лог сервера с токенами клиентов — утечку нашли раньше владельца.'},
+    {c:'net',t:'Shodan и Censys',u:'Сетевая разведка',d:'Поисковики по устройствам в сети: камеры, серверы, открытые порты.',e:'Через Shodan нашлась камера склада с дефолтным паролем — дыру закрыли до инцидента.'},
+    {c:'net',t:'Открытые порты и баннеры',u:'Аудит инфраструктуры',d:'Порты наружу и их баннеры с версиями ПО: карта точек входа без взлома.',e:'Баннер выдал устаревший VPN-шлюз — единственную реальную точку входа.'},
+    {c:'net',t:'Tor и .onion',u:'Обзор теневого слоя',d:'Анонимная сеть и скрытые сервисы; изучаю публичное, не взаимодействуя с незаконным.',e:'Дубль скам-магазина в .onion подтвердил масштаб схемы в отчёте.'},
+    {c:'net',t:'VPN и его следы',u:'Атрибуция, разоблачения',d:'VPN скрывает IP, но оставляет следы: WebRTC, пояса, языки, платежи.',e:'«Аноним» выдал себя утечкой WebRTC с реальным IP и часовым поясом.'},
+    {c:'leak',t:'Утечка (дампы)',u:'Проверка утечек',d:'Базы в открытом доступе: почты, пароли, номера, персональные данные.',e:'Почта клиента нашлась в 6 дампах за 2012–2021 годы.'},
+    {c:'leak',t:'Have I Been Pwned',u:'Первый шаг аудита',d:'Проверка участия почты или номера в известных утечках.',e:'Проверка показала 4 утечки, о которых клиент не знал.'},
+    {c:'leak',t:'Пароль-повтор',u:'Защита после утечек',d:'Один пароль на нескольких сервисах — главная причина массовых взломов.',e:'Утёкший пароль форума открыл почту, облако и биржу.'},
+    {c:'leak',t:'2FA',u:'Гигиена аккаунтов',d:'Второй фактор входа: SMS слабее приложения и аппаратного ключа.',e:'SMS-2FA обошли перевыпуском SIM; после ключа попытки прекратились.'},
+    {c:'leak',t:'Git и утечки кода',u:'Аудит подрядчиков',d:'Публичные и брошенные репозитории с секретами: ключи, токены, конфиги.',e:'В gist трёхлетней давности лежал боевой ключ API платёжного сервиса.'},
+    {c:'leak',t:'Метаданные PDF и Office',u:'Проверка документов',d:'Автор, компания, версии и пути файла внутри документов.',e:'В метаданных «справки» стоял автор из другой организации — подделка.'},
+    {c:'leak',t:'EXIF против XMP',u:'Верификация файлов',d:'EXIF — данные камеры, XMP — следы редакторов; вместе показывают историю файла.',e:'XMP раскрыл три круга правки в Photoshop после «оригинала».'},
+    {c:'corp',t:'Due Diligence',u:'Сделки, инвестиции',d:'Проверка контрагента перед сделкой: бенефициары, суды, долги, репутация.',e:'Номинальный директор и три скрытых суда — сделку отменили.'},
+    {c:'corp',t:'Бенефициар',u:'Расследования компаний',d:'Реальный владелец за цепочкой номиналов и офшоров.',e:'Бенефициар найден через пересечение учредителей пяти связанных юрлиц.'},
+    {c:'corp',t:'Номинал',u:'Флаги риска',d:'Подставное лицо: директор или учредитель без реальных решений.',e:'Массовый адрес и 40 компаний на одного директора — классический номинал.'},
+    {c:'corp',t:'ЕГРЮЛ и ЕГРИП',u:'Первичная проверка РФ',d:'Госреестры юрлиц и ИП: даты, виды деятельности, статус.',e:'Регистрация 3 месяца назад при заявленных «10 лет на рынке».'},
+    {c:'corp',t:'Картотека арбитражных дел',u:'Споры компаний',d:'База дел арбитражных судов РФ: конфликты и суммы претензий.',e:'7 исков о взыскании, о которых контрагент умолчал.'},
+    {c:'corp',t:'Исполнительное производство',u:'Финансовые риски',d:'Дела у приставов о взыскании долгов: признак кассовых разрывов.',e:'Три производства на сумму выше уставного капитала.'},
+    {c:'corp',t:'Аффилированные лица',u:'Граф связей компании',d:'Связи через владение, родство, общие адреса и телефоны.',e:'Поставщик и заказчик делили один офис — круговая порука вскрыта.'},
+    {c:'corp',t:'Лицензии и допуски',u:'Проверка подрядчиков',d:'Реестры разрешительных документов: стройка, медицина, финансы.',e:'Подрядчик без допуска СРО — договор расторгли до начала работ.'},
+    {c:'chain',t:'Блокчейн-разведка',u:'Крипто-расследования',d:'Анализ цепочек транзакций: точки вывода, миксеры, биржи с KYC.',e:'Цепочка из 47 транзакций привела к бирже с KYC — владелец установлен.'},
+    {c:'chain',t:'Миксер',u:'Запутывание следа',d:'Смешивание транзакций; оставляет временные и суммовые корреляции.',e:'Миксер выдал себя совпадением сумм и интервалом в 11 минут.'},
+    {c:'chain',t:'KYC',u:'Точки атрибуции',d:'Идентификация клиента биржей; привязывает кошелёк к человеку по запросу.',e:'Биржа выдала владельца по официальному запросу полиции.'},
+    {c:'chain',t:'Адрес кошелька',u:'Любая крипто-проверка',d:'Публичный идентификатор: все транзакции адреса видны любому.',e:'200 транзакций от 40 отправителей — сборный кошелёк скама.'},
+    {c:'chain',t:'Стейблкоины',u:'Оценка рисков расчётов',d:'Крипта с привязкой к фиату; эмитент может заморозить адрес.',e:'Расчёт заморожен эмитентом через сутки — схема оплаты уязвима для обеих сторон.'},
+    {c:'chain',t:'NFT и метаданные токена',u:'Проверка коллекций',d:'Токен хранит ссылку на метаданные; централизованный хостинг даёт риск подмены.',e:'Метаданные лежали на обычном хостинге — арт подменили после продажи.'},
+    {c:'method',t:'Таймлайн',u:'Структура отчёта',d:'Хронология событий с датами, источниками и уверенностью по пунктам.',e:'Последовательность из 23 событий за 6 месяцев восстановлена.'},
+    {c:'method',t:'Ложное срабатывание',u:'Контроль качества',d:'Кажущаяся связь без подтверждения вторым источником.',e:'Однофамилец из другого города отсечен по году рождения.'},
+    {c:'method',t:'Источник',u:'Каждый факт отчёта',d:'Первичный документ или данные, на которых стоит вывод.',e:'Скриншот с датой фиксации плюс архивная копия страницы.'},
+    {c:'method',t:'Фиксация',u:'Сохранение доказательств',d:'Сохранение с датой и источником: скриншот, архивная ссылка, хеш.',e:'archive.ph дал постоянную ссылку после удаления оригинала.'},
+    {c:'method',t:'Гипотеза и фальсификация',u:'Построение версий',d:'Версию проверяют поиском опровержений, а не подтверждений.',e:'Версия «инсайдер» рухнула после логов входа — виноват подрядчик.'},
+    {c:'method',t:'Когнитивные искажения',u:'Самоконтроль аналитика',d:'Подмены анализа: подтверждение своей версии, якорь, эффект свежести.',e:'Якорь первой версии снят проверкой альтернатив — вывод отчёта изменился.'},
+    {c:'method',t:'Дело и его хранение',u:'Конфиденциальность',d:'Шифрование, разделение доступов, уничтожение материалов после сдачи.',e:'Материалы удалены через 30 дней после сдачи, акт приложен к переписке.'}
+  ];
+  var CATS = {all:'Все термины', base:'Основы', social:'Соцсети и поиск', net:'Сеть и инфраструктура', leak:'Утечки и защита', corp:'Компании и сделки', chain:'Блокчейн', method:'Методология'};
+  var state = {cat:'all', q:'', open:{}};
+  var filters = document.getElementById('gFilters'), list = document.getElementById('gList'),
+      empty = document.getElementById('gEmpty'), search = document.getElementById('gSearch');
+
+  function renderFilters(){
+    var counts = {};
+    TERMS.forEach(function(t){ counts[t.c] = (counts[t.c]||0) + 1; });
+    filters.innerHTML = Object.keys(CATS).map(function(k){
+      var n = k === 'all' ? TERMS.length : counts[k] || 0;
+      return '<button data-cat="'+k+'" class="'+(state.cat===k?'on':'')+'" aria-pressed="'+(state.cat===k)+'">'+CATS[k]+'<span class="n">'+n+'</span></button>';
+    }).join('');
+  }
+  function renderList(){
+    var q = state.q.trim().toLowerCase();
+    var rows = TERMS.filter(function(t){
+      if (state.cat !== 'all' && t.c !== state.cat) return false;
+      if (!q) return true;
+      return (t.t + ' ' + t.d + ' ' + t.u + ' ' + CATS[t.c]).toLowerCase().indexOf(q) !== -1;
+    });
+    empty.hidden = rows.length > 0;
+    list.style.display = rows.length ? '' : 'none';
+    list.innerHTML = rows.map(function(t, i){
+      var isOpen = !!state.open[t.t];
+      var num = String(TERMS.indexOf(t) + 1);
+      while (num.length < 3) num = '0' + num;
+      return '<div class="g-row'+(isOpen?' open':'')+'" data-term="'+MOS.esc(t.t)+'">'+
+        '<button class="g-head" aria-expanded="'+isOpen+'">'+
+          '<span class="g-num">'+num+'</span>'+
+          '<span class="g-term">'+MOS.esc(t.t)+'</span>'+
+          '<span class="g-cat">'+CATS[t.c]+'</span>'+
+          '<span class="g-pm"></span>'+
+        '</button>'+
+        '<div class="g-body">'+
+          '<div class="g-use">Где применяется: '+MOS.esc(t.u)+'</div>'+
+          '<p class="g-def">'+MOS.esc(t.d)+'</p>'+
+          '<div class="g-example"><b>Из практики</b>'+MOS.esc(t.e)+'</div>'+
+        '</div>'+
+      '</div>';
+    }).join('');
+  }
+  filters.addEventListener('click', function(e){
+    var b = e.target.closest('button[data-cat]'); if (!b) return;
+    state.cat = b.dataset.cat; renderFilters(); renderList();
+  });
+  list.addEventListener('click', function(e){
+    var head = e.target.closest('.g-head'); if (!head) return;
+    var row = head.closest('.g-row');
+    var name = row.dataset.term;
+    state.open[name] = !state.open[name];
+    renderList();
+  });
+  search.addEventListener('input', function(){ state.q = search.value; renderList(); });
+  renderFilters(); renderList();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Услуги и цены — Мосадов</title>
+<meta name="description" content="24 услуги и новогодний пакет: цены со скидкой до 10.01.2027, максимум 125 долларов.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#050505">
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css">
+<style>
+  .page{padding:calc(var(--nav-h) + clamp(40px,6vw,80px)) 0 clamp(90px,12vw,140px)}
+  .s-head{margin-bottom:clamp(32px,4vw,56px);padding-bottom:clamp(28px,4vw,44px);border-bottom:2px solid var(--line)}
+  .s-head p{font-size:15px;line-height:1.65;color:var(--gray);max-width:66ch}
+  .s-head .note{margin-top:12px;font-size:13px;color:var(--gray-2)}
+  .s-head .how{margin-top:14px;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--violet-soft)}
+
+  .old{font-family:var(--mono);font-size:13px;font-weight:400;color:var(--gray-2);text-decoration:line-through;margin-right:10px}
+  .ny{display:inline-block;font-family:var(--mono);font-size:9px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--violet-soft);border:1px solid var(--violet-deep);padding:4px 9px;margin-bottom:10px}
+
+  .ny-strip{border:1.5px solid var(--violet);background:linear-gradient(120deg,rgba(168,85,247,.16),rgba(196,181,253,.05) 60%,rgba(168,85,247,.10));padding:clamp(22px,3vw,34px);display:flex;gap:26px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:clamp(36px,5vw,64px)}
+  .ny-strip .left{max-width:56ch}
+  .ny-strip h3{font-family:var(--display);font-weight:900;font-size:clamp(20px,3vw,32px);text-transform:uppercase;line-height:1.15;margin:8px 0 10px}
+  .ny-strip p{font-size:14px;line-height:1.6;color:#D6D6DE}
+  .ny-strip ul{list-style:none;margin-top:12px;display:flex;flex-wrap:wrap;gap:8px}
+  .ny-strip li{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--violet-soft);border:1px solid var(--violet-deep);padding:6px 10px}
+  .ny-strip .right{text-align:right}
+  .ny-strip .price{font-family:var(--display);font-weight:900;font-size:clamp(38px,5vw,60px);color:#fff;line-height:1}
+  .ny-strip .price .old{font-size:16px;color:var(--gray-2);vertical-align:super}
+  .ny-strip .btn{display:inline-block;margin-top:14px;font-family:var(--mono);font-weight:600;font-size:12px;letter-spacing:.12em;background:var(--violet);color:var(--black);padding:14px 22px;transition:background .2s}
+  .ny-strip .btn:hover{background:var(--violet-soft)}
+  @media (max-width:760px){.ny-strip .right{text-align:left}}
+
+  .dept{margin-bottom:clamp(44px,6vw,80px)}
+  .dept-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;border-bottom:2px solid var(--line);padding-bottom:14px;margin-bottom:24px}
+  .dept-head h3{font-family:var(--display);font-weight:700;font-size:clamp(20px,3vw,34px);text-transform:uppercase;letter-spacing:-.01em}
+  .dept-head h3 span{color:var(--violet)}
+  .dept-head .right{display:flex;align-items:center;gap:10px}
+  .dept-head .meta{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gray)}
+  .mq-btn{width:40px;height:40px;border:1.5px solid var(--line-2);background:var(--coal);color:#EDEDF2;font-family:var(--mono);font-size:16px;cursor:pointer;transition:all .2s}
+  .mq-btn:hover{border-color:var(--violet);color:var(--violet-soft)}
+  .mq-btn:active{background:var(--violet);color:#0B0B0D}
+
+  .mq{overflow:hidden;position:relative;touch-action:pan-y;cursor:grab;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);
+    mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+  .mq.drag{cursor:grabbing}
+  .mq:focus-visible{outline:2px solid var(--violet);outline-offset:4px}
+  .mq-track{display:flex;gap:18px;width:max-content;will-change:transform}
+
+  .scard{width:320px;flex:0 0 320px;background:var(--coal);border:1px solid var(--line-2);padding:22px;display:flex;flex-direction:column;color:#EDEDF2;transition:border-color .2s,transform .2s;user-select:none;-webkit-user-select:none}
+  .scard:hover{border-color:var(--violet);transform:translateY(-3px)}
+  .scard .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px}
+  .scard .code{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--violet)}
+  .scard .term{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--gray)}
+  .scard h4{font-family:var(--display);font-weight:700;font-size:17px;text-transform:uppercase;line-height:1.2;margin-bottom:8px}
+  .scard .s{font-size:13px;line-height:1.55;color:var(--gray);margin-bottom:14px}
+  .scard .price{font-family:var(--display);font-weight:900;font-size:28px;color:#fff;margin-bottom:14px}
+  .scard .price small{font-family:var(--mono);font-weight:400;font-size:11px;letter-spacing:.06em;color:var(--gray)}
+  .scard ul{list-style:none;margin-bottom:18px}
+  .scard li{font-family:var(--mono);font-size:11.5px;color:#C9C9D2;padding:6px 0 6px 16px;position:relative;border-bottom:1px solid var(--line)}
+  .scard li:last-child{border-bottom:none}
+  .scard li::before{content:"+";position:absolute;left:0;color:var(--violet);font-weight:700}
+  .scard .go{display:block;font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.12em;padding:13px 8px;border:1.5px solid var(--line-2);color:#EDEDF2;text-align:center;transition:all .2s;margin-top:auto}
+  .scard .go:hover{border-color:var(--violet);background:var(--violet);color:#0B0B0D}
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="nav">
+  <div class="nav-in">
+    <a class="logo" href="index.html">МОСАДОВ<small>OSINT и HUMINT</small></a>
+    <nav class="nav-links" aria-label="Разделы">
+      <a href="index.html">Главная</a>
+      <a href="checklists.html">Чек-листы</a>
+      <a href="services.html" class="on">Услуги и цены</a>
+      <a href="index.html#departments">Отделы</a>
+    </nav>
+    <button class="burger" id="burger" aria-label="Меню" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    <a class="nav-cta" href="request.html">Заявка</a>
+  </div>
+</header>
+<nav class="mobile-menu" id="mobileMenu" aria-label="Мобильное меню">
+  <a href="index.html">Главная</a><a href="checklists.html">Чек-листы</a><a href="services.html">Услуги и цены</a>
+  <a href="index.html#departments">Отделы</a><a href="request.html">Оставить заявку →</a>
+</nav>
+
+<main class="page">
+  <div class="wrap">
+    <div class="s-head">
+      <p class="kicker">Каталог с ценами · новогодний прайс</p>
+      <h2 class="h2"><span class="hang-word">Услуги<span class="hang" data-sale-tag aria-hidden="true"></span></span> и <span>стоимость</span></h2>
+      <p>24 услуги и один праздничный пакет. Все ценники упали к новому году, максимум каталога — 125 долларов. Скидка держится до 10.01.2027, дальше вернётся обычный прайс.</p>
+      <p class="note">Оплата после согласования объёма. Возврат предоплаты, если результат объективно недостижим. Дедлайны СМИ и судов вне очереди.</p>
+      <p class="how">Тяни ленту · колесо мыши · стрелки влево и вправо · кнопки у заголовка · клик по карточке работает сразу</p>
+    </div>
+
+    <div id="nyStrip"></div>
+    <div id="depts"></div>
+    <p style="margin-top:8px;font-size:15px;line-height:1.65;color:#C9C9D2;max-width:80ch">Техническое задание важнее всего, по нему мне будет известно с чего начинать и когда заканчивать.</p>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-meta">
+      <div class="coords">55°45'21.4"N 37°37'04.8"E<br>Мосадов, <span data-year></span></div>
+      <canvas id="cubes" width="218" height="90" aria-label="Матрица кубов"></canvas>
+      <div class="copy">© <span data-year></span> Мосадов. Факты проверены.</div>
+    </div>
+  </div>
+</footer>
+
+<script src="site.js"></script>
+<script>
+(function(){
+  'use strict';
+  var STEP = 338;
+
+  (function(){
+    var b = MOS.nyBundle();
+    if (!b) return;
+    document.getElementById('nyStrip').innerHTML =
+      '<section class="ny-strip">' +
+        '<div class="left">' +
+          '<span class="ny">❄ Новогоднее предложение · до ' + MOS.SALE_LABEL + '</span>' +
+          '<h3>' + MOS.esc(b.n) + '</h3>' +
+          '<p>' + MOS.esc(b.s) + '</p>' +
+          '<ul>' + b.inc.map(function(x){ return '<li>' + MOS.esc(x) + '</li>'; }).join('') + '</ul>' +
+        '</div>' +
+        '<div class="right">' +
+          '<div class="price"><span class="old">' + MOS.money(b.o) + '</span>' + MOS.money(b.p) + '</div>' +
+          '<a class="btn" href="request.html?type=' + encodeURIComponent(b.n) + '">ЗАБРАТЬ ПАКЕТ →</a>' +
+        '</div>' +
+      '</section>';
+  })();
+
+  function cardHTML(s){
+    return '<article class="scard">' +
+      '<div class="top"><span class="code">' + MOS.dept(s.d).code + ' · ' + MOS.esc(MOS.dept(s.d).title) + '</span><span class="term">' + MOS.esc(s.t) + '</span></div>' +
+      '<span class="ny">❄ НГ −' + MOS.discount(s) + '%</span>' +
+      '<h4>' + MOS.esc(s.n) + '</h4>' +
+      '<p class="s">' + MOS.esc(s.s) + '</p>' +
+      '<div class="price"><span class="old">' + MOS.money(s.o) + '</span>' + MOS.money(s.p) + ' <small>база</small></div>' +
+      '<ul>' + s.inc.map(function(x){ return '<li>' + MOS.esc(x) + '</li>'; }).join('') + '</ul>' +
+      '<a class="go" href="request.html?type=' + encodeURIComponent(s.n) + '">ЗАКАЗАТЬ →</a>' +
+    '</article>';
+  }
+
+  function build(){
+    document.getElementById('depts').innerHTML = MOS.DEPTS.filter(function(d){ return d.key !== 'all'; }).map(function(d){
+      var items = MOS.SERVICES.filter(function(s){ return s.d === d.key && !s.ny; });
+      var cards = items.map(cardHTML).join('');
+      return '<section class="dept">' +
+        '<div class="dept-head">' +
+          '<h3>' + MOS.esc(d.title) + ' <span>/</span></h3>' +
+          '<div class="right">' +
+            '<span class="meta">' + items.length + ' услуг · цены упали</span>' +
+            '<button class="mq-btn" data-dir="-1" aria-label="Прокрутить назад">‹</button>' +
+            '<button class="mq-btn" data-dir="1" aria-label="Прокрутить вперёд">›</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="mq" tabindex="0" role="region" aria-label="Лента услуг: ' + MOS.esc(d.title) + '">' +
+          '<div class="mq-track">' + cards + cards + '</div>' +
+        '</div>' +
+      '</section>';
+    }).join('');
+    document.querySelectorAll('.mq').forEach(initMq);
+  }
+
+  function initMq(mq){
+    var track = mq.querySelector('.mq-track');
+    var st = { pos:0, half:0, speed:0.45, auto:!MOS.reduced, hover:false, down:false, drag:false,
+               sx:0, sp:0, idle:0, last:0, lastDragEnd:0 };
+    function measure(){ st.half = track.scrollWidth / 2; }
+    measure();
+    window.addEventListener('resize', measure);
+    function wrap(){
+      if (!st.half) return;
+      while (st.pos >= st.half) st.pos -= st.half;
+      while (st.pos < 0) st.pos += st.half;
+    }
+    function apply(){ track.style.transform = 'translate3d(' + (-st.pos).toFixed(2) + 'px,0,0)'; }
+    function loop(now){
+      requestAnimationFrame(loop);
+      var dt = Math.min(48, now - (st.last || now));
+      st.last = now;
+      if (st.auto && !st.hover && !st.drag && now > st.idle){
+        st.pos += st.speed * dt / 16.7;
+        wrap(); apply();
+      }
+    }
+    requestAnimationFrame(loop);
+
+    mq.addEventListener('pointerenter', function(){ st.hover = true; });
+    mq.addEventListener('pointerleave', function(){ st.hover = false; st.idle = performance.now() + 600; });
+
+    mq.addEventListener('pointerdown', function(e){
+      st.down = true; st.drag = false; st.sx = e.clientX; st.sp = st.pos;
+    });
+    window.addEventListener('pointermove', function(e){
+      if (!st.down) return;
+      var dx = e.clientX - st.sx;
+      if (!st.drag && Math.abs(dx) > 6){ st.drag = true; mq.classList.add('drag'); }
+      if (st.drag){ st.pos = st.sp - dx; wrap(); apply(); }
+    });
+    function release(){
+      if (!st.down) return;
+      st.down = false;
+      if (st.drag){
+        st.drag = false;
+        mq.classList.remove('drag');
+        st.lastDragEnd = performance.now();
+        st.idle = performance.now() + 1200;
+      }
+    }
+    window.addEventListener('pointerup', release);
+    window.addEventListener('pointercancel', release);
+
+    mq.addEventListener('click', function(e){
+      if (performance.now() - st.lastDragEnd < 250){ e.preventDefault(); e.stopPropagation(); }
+    }, true);
+
+    mq.addEventListener('wheel', function(e){
+      var d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : (e.shiftKey ? e.deltaY : 0);
+      if (!d) return;
+      e.preventDefault();
+      st.pos += d * 0.9;
+      wrap(); apply();
+      st.idle = performance.now() + 1400;
+    }, {passive:false});
+
+    mq.addEventListener('keydown', function(e){
+      if (e.key === 'ArrowRight'){ e.preventDefault(); st.pos += STEP; wrap(); apply(); st.idle = performance.now() + 1600; }
+      if (e.key === 'ArrowLeft'){ e.preventDefault(); st.pos -= STEP; wrap(); apply(); st.idle = performance.now() + 1600; }
+    });
+
+    var dept = mq.closest('.dept');
+    dept.querySelectorAll('.mq-btn').forEach(function(b){
+      b.addEventListener('click', function(){
+        st.pos += (+b.dataset.dir) * STEP;
+        wrap(); apply();
+        st.idle = performance.now() + 1600;
+      });
+    });
+  }
+
+  build();
+})();
+</script>
+</body>
+</html>

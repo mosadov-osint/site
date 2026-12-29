@@ -1,0 +1,333 @@
+<!-- checklists.html -->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Чек-листы с подвохом — Мосадов</title>
+<meta name="description" content="54 вопроса с подвохом по шести отделам OSINT: контрагент, фото, ники, цифровой след, утечки, блокчейн. Каждый ответ разбирается сразу.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#050505">
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css">
+<style>
+  /* Шапка страницы в языке главного экрана: чёрный кабинет, фиолетовый сигнал */
+  .chk-hero{background:var(--black);padding:calc(var(--nav-h) + clamp(48px,7vw,96px)) 0 clamp(48px,6vw,84px);border-bottom:1px solid var(--line);position:relative;overflow:hidden}
+  .chk-hero::before{content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(52% 60% at 78% 20%,rgba(168,85,247,.16),transparent 70%),
+               radial-gradient(40% 45% at 12% 90%,rgba(124,58,237,.12),transparent 70%)}
+  .chk-hero .wrap{position:relative}
+  .chk-hero .lead{color:var(--gray);max-width:74ch}
+  .legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+  .legend span{font-family:var(--mono);font-size:12px;letter-spacing:.06em;padding:8px 13px;border:1px solid var(--line)}
+  .legend .ok{color:var(--ok);border-color:rgba(62,207,142,.5)}
+  .legend .bad{color:var(--bad);border-color:rgba(229,72,77,.5)}
+  .legend .note{color:var(--violet-soft);border-color:var(--violet-deep)}
+
+  /* Инструмент на белом листе, как блок чек-листов на главной */
+  .chk-tool{padding:clamp(56px,8vw,110px) 0 clamp(64px,8vw,110px)}
+  .qrail{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px;margin-bottom:clamp(24px,3vw,40px)}
+  .qcat{background:var(--paper);border:1.5px solid var(--ink);color:var(--ink);text-align:left;padding:16px 18px;transition:background .2s,color .2s,transform .15s}
+  .qcat:hover{transform:translateY(-2px)}
+  .qcat b{display:block;font-family:var(--display);font-weight:700;font-size:14px;text-transform:uppercase;line-height:1.3}
+  .qcat span{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--gray-2);margin-top:6px}
+  .qcat.on{background:var(--ink);color:#fff}
+  .qcat.on span{color:var(--gray)}
+
+  .qcard{background:var(--paper);border:1.5px solid var(--ink);color:var(--ink);padding:clamp(22px,3vw,36px);position:relative}
+  .qmeta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+  .qchip{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:5px 10px;border:1px solid var(--ink);color:var(--ink)}
+  .qchip.cat{background:var(--ink);color:#fff}
+  .qchip.score{border-color:var(--violet-deep);color:var(--violet-deep)}
+  .qchip.fell{border-color:var(--bad);color:var(--bad)}
+  .qchip.pass{border-color:var(--ok);color:var(--ok)}
+  .qtrack{height:4px;background:#E3E3E9;margin-bottom:22px;position:relative}
+  .qtrack i{position:absolute;inset:0 auto 0 0;background:var(--violet);transition:width .35s var(--ease)}
+  .qq{font-family:var(--body);font-weight:600;font-size:clamp(18px,2.2vw,25px);line-height:1.4;margin-bottom:22px;min-height:2.8em}
+  .qbtns{display:flex;gap:12px;flex-wrap:wrap}
+  .qbtn{font-family:var(--mono);font-weight:600;font-size:13px;letter-spacing:.12em;padding:15px 26px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);transition:background .2s,color .2s,transform .15s}
+  .qbtn:hover{transform:translateY(-2px)}
+  .qbtn.yes{background:var(--ink);color:#fff}
+  .qbtn.yes:hover{background:var(--violet-deep);border-color:var(--violet-deep)}
+  .qbtn.no:hover{background:var(--ink);color:#fff}
+  .qbtn.vio{background:var(--violet);border-color:var(--violet);color:var(--black)}
+  .qbtn.vio:hover{background:var(--violet-soft);border-color:var(--violet-soft)}
+  .qbtn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+  .catch{margin-top:22px;background:var(--ink);color:#fff;padding:20px 22px;border-left:5px solid var(--ok)}
+  .catch.bad{border-left-color:var(--bad)}
+  .catch .ct{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--ok);margin-bottom:8px}
+  .catch.bad .ct{color:var(--bad)}
+  .catch .cf{font-family:var(--display);font-weight:700;font-size:15px;text-transform:uppercase;margin-bottom:10px}
+  .catch p{font-size:14.5px;line-height:1.6;color:#D6D6DE}
+  .qacts{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+  .verdict .big{font-family:var(--display);font-weight:900;font-size:clamp(38px,6vw,72px);line-height:1;margin-bottom:10px}
+  .verdict .big.ok{color:var(--ok)}
+  .verdict .big.warn{color:var(--warn)}
+  .verdict .big.bad{color:var(--bad)}
+  .verdict h3{font-family:var(--display);font-weight:700;font-size:clamp(18px,2.4vw,26px);text-transform:uppercase;margin-bottom:12px}
+  .verdict p{font-size:15px;color:var(--gray-2);max-width:66ch;margin-bottom:18px}
+  .missed{list-style:none;margin-bottom:22px;border-top:1px solid #E3E3E9}
+  .missed li{padding:10px 0;border-bottom:1px solid #E3E3E9;font-size:13.5px;line-height:1.5;color:#26262C}
+  .missed li b{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--bad);margin-bottom:3px}
+  .how{margin-top:26px;font-size:14.5px;color:var(--gray-2);max-width:76ch}
+  @media (max-width:640px){
+    .qq{min-height:0}
+    .qbtns .qbtn{flex:1 1 40%}
+    .qacts .qbtn{flex:1 1 45%}
+  }
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="nav">
+  <div class="nav-in">
+    <a class="logo" href="index.html">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><g fill="currentColor"><ellipse cx="24" cy="14" rx="6" ry="7"/><ellipse cx="24" cy="26" rx="5" ry="6"/><ellipse cx="24" cy="38" rx="7" ry="9"/></g><g stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"><path d="M21 8 C18 3 14 2 11 3"/><path d="M27 8 C30 3 34 2 37 3"/><path d="M19 24 C13 22 9 24 6 28"/><path d="M29 24 C35 22 39 24 42 28"/><path d="M19 30 C14 32 11 36 10 41"/><path d="M29 30 C34 32 37 36 38 41"/></g><circle cx="26" cy="12" r="1.8" fill="#fff"/></svg>
+      МОСАДОВ<small>OSINT и HUMINT</small>
+    </a>
+    <nav class="nav-links" aria-label="Разделы">
+      <a href="index.html">Главная</a>
+      <a href="checklists.html" class="on">Чек-листы</a>
+      <a href="services.html">Услуги и цены</a>
+      <a href="index.html#departments">Отделы</a>
+    </nav>
+    <button class="burger" id="burger" aria-label="Меню" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    <a class="nav-cta" href="request.html">Заявка</a>
+  </div>
+</header>
+<nav class="mobile-menu" id="mobileMenu" aria-label="Мобильное меню">
+  <a href="index.html">Главная</a><a href="index.html#checklists">Примеры чек-листов</a><a href="checklists.html">Чек-листы</a>
+  <a href="services.html">Услуги и цены</a><a href="index.html#departments">Отделы</a><a href="request.html">Оставить заявку →</a>
+</nav>
+
+<section class="chk-hero">
+  <div class="wrap">
+    <p class="kicker rv">Бесплатно, без регистрации</p>
+    <h2 class="h2 rv" style="margin-bottom:18px">Чек-листы <span>с подвохом</span></h2>
+    <p class="lead rv">54 вопроса по шести отделам. В каждом спрятана ловушка: очевидный ответ ведёт к ошибке, а после ответа сразу открывается разбор подвоха. Отвечайте как думаете, потом смотрите, где интуиция подводит.</p>
+    <div class="legend rv">
+      <span class="ok">Зелёный: подвох обойдён</span>
+      <span class="bad">Красный: попался в ловушку</span>
+      <span class="note">Разбор подвоха после каждого ответа</span>
+    </div>
+  </div>
+</section>
+
+<main class="paper chk-tool">
+  <div class="wrap">
+    <div class="qrail rv" id="qRail" role="group" aria-label="Отделы чек-листов"></div>
+    <div class="qcard rv" id="qCard" aria-live="polite"></div>
+    <p class="how rv">Как проходить: выберите отдел или идите по всем 54 вопросам подряд. «Да» и «Нет» — оба честные ответы, ловушка не в кнопке, а в уверенности. Кнопка «изменить» возвращает вопрос до ответа, «назад» листает пройденное. Результат и список пойманных ловушек копируются одной кнопкой и прикладываются к заявке.</p>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-meta">
+      <div class="coords">55°45'21.4"N 37°37'04.8"E<br>Мосадов, <span data-year></span></div>
+      <canvas id="cubes" width="218" height="90" aria-label="Матрица кубов"></canvas>
+      <div class="copy">© <span data-year></span> Мосадов. Факты проверены.</div>
+    </div>
+  </div>
+</footer>
+
+<script src="site.js"></script>
+<script>
+(function(){
+  'use strict';
+  var CATS = {
+    all:{t:'Все отделы', d:'54 вопроса подряд'},
+    dd:{t:'Контрагент', d:'реестры, суды, контроль'},
+    photo:{t:'Фото и видео', d:'оригинал, место, время'},
+    nick:{t:'Ники и аккаунты', d:'связи и атрибуция'},
+    audit:{t:'Цифровой след', d:'доступы и зачистка'},
+    leak:{t:'Утечки', d:'дампы и пароли'},
+    chain:{t:'Блокчейн', d:'цепочки и вывод'}
+  };
+  /* 54 вопроса, в каждом ловушка: trap — ответ, который кажется верным, но ведёт к ошибке */
+  var Q = [
+    {c:'dd',trap:'yes',q:'Компания есть в ЕГРЮЛ, значит ей можно верить?',k:'Регистрация не равна добросовестности: номиналы и массовые адреса живут в реестре годами. Реестр подтверждает существование, а не намерения.'},
+    {c:'dd',trap:'yes',q:'Директор и учредитель — одно лицо, значит бенефициар найден?',k:'За единственным учредителем часто стоят договор управления и цепочка офшоров. Контроль ищут по следам решений, а не по записи в реестре.'},
+    {c:'dd',trap:'yes',q:'Картотека судов чиста, значит арбитраж и третейские суды можно не смотреть?',k:'Свежие споры ещё не дошли до картотеки, а часть дел живёт в арбитраже и третейских судах. Чистая картотека — это верхний слой, а не отсутствие рисков.'},
+    {c:'dd',trap:'yes',q:'Компании десять лет, значит она устойчива?',k:'Возраст продаётся: старые юрлица перерегистрируют и перепродают под новые схемы. Смотрите смену владельцев и видов деятельности, а не дату рождения.'},
+    {c:'dd',trap:'yes',q:'Отзывы на сайте компании положительные, значит клиенты довольны?',k:'Отзывы на своём домене пишет сама компания. Независимые площадки, суды и исполнительные производства говорят обратное.'},
+    {c:'dd',trap:'yes',q:'Полная предоплата новому контрагенту — нормальное условие?',k:'Сто процентов предоплаты новому лицу — классика невозврата. Безопасны этапы, аккредитив и оплата по факту приёмки.'},
+    {c:'dd',trap:'yes',q:'Контрагент прислал скан договора с печатью, значит документ подлинный?',k:'Печать рисуется за минуту. Подлинность подтверждают реквизиты, ЭДО и сверка с реестром, а не картинка синего оттиска.'},
+    {c:'dd',trap:'yes',q:'У компании свой сайт и почта на домене, значит она реальна?',k:'Домен и почта поднимаются за час. Реальность подтверждают люди, сделки и следы деятельности, а неBeautiful сайт-визитка.'},
+    {c:'dd',trap:'no',q:'Стоит проверять цепочку контроля, если учредитель один?',k:'«Нет, и так всё ясно» — ловушка самонадеянности. Один учредитель не конец цепочки: договоры управления и офшоры прячут настоящий контроль.'},
+    {c:'photo',trap:'yes',q:'Фото опубликовано сегодня, значит снято сегодня?',k:'Дата публикации не дата съёмки: старые кадры выдают за свежие в каждом громком событии. Время подтверждают тени, погода и независимые кадры.'},
+    {c:'photo',trap:'yes',q:'В метаданных стоит дата съёмки, значит она настоящая?',k:'EXIF правится любым редактором за секунды. Дату подтверждают совокупность признаков: свет, погода, ориентиры и первое появление в сети.'},
+    {c:'photo',trap:'yes',q:'Обратный поиск не нашёл копий, значит кадр уникальный?',k:'Поиски не индексируют закрытые чаты и свежие загрузки. Отсутствие копий в индексе не доказательство оригинальности.'},
+    {c:'photo',trap:'yes',q:'На фото знакомая улица, значит место подтверждено?',k:'Узнаваемый ориентир мог быть перенесён или снят в городе-копии. Место подтверждает совокупность деталей, а не один узнаваемый дом.'},
+    {c:'photo',trap:'yes',q:'Видео без видимых склеек, значит монтаж невозможен?',k:'Монтаж бывает внутри кадра: скорость, подмена аудиодорожки, кроп и стабилизация скрывают склейку. Отсутствие шва не отсутствие правки.'},
+    {c:'photo',trap:'yes',q:'Источник — очевидец с места, значит цепочку передачи можно не проверять?',k:'Очевидец мог получить кадр из чата и искренне считать его своим. Проверяйте цепочку передачи, а не статус автора.'},
+    {c:'photo',trap:'yes',q:'Качество 4K, значит это оригинал?',k:'Апскейл и перекодирование поднимают разрешение. Оригинал выдают артефакты сжатия, сенсорный шум и история файла.'},
+    {c:'photo',trap:'yes',q:'Тени совпадают с полднем, значит время установлено?',k:'Длина тени зависит ещё от широты и сезона. Без даты и координат одна тень время не фиксирует.'},
+    {c:'photo',trap:'no',q:'Стоит сверять сюжет с независимыми кадрами того же события?',k:'«Нет, кадр и так понятен» — ловушка подмены сюжета: похожие события снимают в разных местах и годах, и совпадение сюжета ничего не доказывает.'},
+    {c:'nick',trap:'yes',q:'Ник совпадает на двух площадках, значит это один человек?',k:'Ники копируют боты, пародии и однофамильцы. Совпадение имени — гипотеза, а не связь.'},
+    {c:'nick',trap:'yes',q:'Аватар одинаковый, значит аккаунты связаны?',k:'Аватар копируется за секунду и ставится пародиями и скам-ботами. Связь дают перекрёстные ссылки, контакты и общие признаки.'},
+    {c:'nick',trap:'yes',q:'Профиль зарегистрирован давно, значит им пользуются годами?',k:'Старые аккаунты продают и переименовывают. Возраст регистрации не равен непрерывной истории владельца.'},
+    {c:'nick',trap:'yes',q:'Ник не гуглится, значит следа нет?',k:'Поиск не видит закрытые разделы, архивы и кэши. След живёт там, куда индекс не доходит.'},
+    {c:'nick',trap:'yes',q:'В био указана почта, значит она владельца?',k:'В био кладут чужие и временные почты для отвода глаз. Подтверждение — восстановление доступа и живая переписка.'},
+    {c:'nick',trap:'yes',q:'Аккаунт удалён, значит данные исчезли?',k:'Архивы, кэши и скриншоты переживают удаление. Удалённое часто восстанавливается целиком.'},
+    {c:'nick',trap:'yes',q:'Имя и город совпали, значит можно связывать аккаунты без второго признака?',k:'Однофамильцы в одном городе — норма. Без второго независимого признака это ошибка атрибуции.'},
+    {c:'nick',trap:'yes',q:'Профиль верифицирован площадкой, значит владелец реален?',k:'Верификация покупается и оформляется на подставных лиц. Галочка не паспорт.'},
+    {c:'nick',trap:'no',q:'Нужен второй независимый признак перед выводом об одном человеке?',k:'«Нет, и так очевидно» — ловушка атрибуции. Один признак рождает ложные связи; второй независимый признак отсекает однофамильцев и ботов.'},
+    {c:'audit',trap:'yes',q:'Я ничего не публикую, значит цифрового следа нет?',k:'След оставляют доставки, формы, резюме, суды и чужие посты с вами. Молчание не невидимость.'},
+    {c:'audit',trap:'yes',q:'Пароль сложный, значит аккаунт не взломать?',k:'Ломают не пароль, а восстановление: почта, SIM и приложения с доступом обходят любую сложность.'},
+    {c:'audit',trap:'yes',q:'2FA включена, значит вход защищён?',k:'SMS-2FA обходится перевыпуском SIM. Коды в приложении и аппаратные ключи сильнее短信.'},
+    {c:'audit',trap:'yes',q:'Старые аккаунты удалены, значит след зачищен?',k:'Удаление оставляет копии у площадок и в архивах. Зачистка требует запросов и проверки кэшей.'},
+    {c:'audit',trap:'yes',q:'Профиль закрыт, значит содержимое недоступно?',k:'Закрытость обходят через друзей, скриншоты и утечки API. Приватность — настройка, а не стена.'},
+    {c:'audit',trap:'yes',q:'Утечка старая, значит она не опасна?',k:'Старые пароли живут в повторах: одна утечка открывает десять сервисов через повтор пароля.'},
+    {c:'audit',trap:'yes',q:'Антивирус стоит, значит устройство чисто?',k:'Стилеры обходят сигнатуры и живут в расширениях браузера. Чистота проверяется поведением, сессиями и исходящим трафиком.'},
+    {c:'audit',trap:'yes',q:'Резюме без контактов, значит оно безопасно?',k:'Резюме связывает имя, работодателя и даты. Деанонимизация строится на пересечениях, а не на телефоне.'},
+    {c:'audit',trap:'no',q:'Стоит отозвать активные сессии и токены после смены пароля?',k:'«Нет, пароль же сменил» — ловушка. Смена пароля не рвёт активные сессии и токены приложений: их отзывают отдельно.'},
+    {c:'leak',trap:'yes',q:'Почты нет в дампах, значит утечек не было?',k:'Базы пополняются волнами и не все публичны. Отсутствие в известных дампах не гарантия чистоты.'},
+    {c:'leak',trap:'yes',q:'В дампе только почта, значит ничего не утекло?',k:'Почта — ключ восстановления: без пароля она уже открывает половину сервисов через «забыли пароль».'},
+    {c:'leak',trap:'yes',q:'Пароль в дампе старый, значит он не опасен?',k:'Старые пароли повторяют в новых сервисах. Дамп проверяют по всем вашим повторам, а не по дате.'},
+    {c:'leak',trap:'yes',q:'Дамп пятилетней давности, значит он устарел?',k:'Базы перепродаются и обогащаются свежими полями. Возраст дампа не возраст риска.'},
+    {c:'leak',trap:'yes',q:'Сервис прислал уведомление об утечке, значит он честен?',k:'Уведомляют по закону и после огласки. Молчащие сервисы утекают чаще и дольше скрывают.'},
+    {c:'leak',trap:'yes',q:'В дампе хеш пароля, значит пароль не узнать?',k:'Хеши подбираются офлайн по словарям и радужным таблицам. Короткие пароли вскрываются за часы.'},
+    {c:'leak',trap:'yes',q:'Утечка была у подрядчика, значит меня не касается?',k:'Подрядчик хранит ваши доступы и переписку. Его дамп — ваш вход.'},
+    {c:'leak',trap:'yes',q:'Я сменил пароль после утечки, значит всё закрыто?',k:'Смена пароля не рвёт активные сессии и токены приложений. Их нужно отзывать отдельно, иначе вход остаётся открытым.'},
+    {c:'leak',trap:'no',q:'Нужно проверить повторы пароля в остальных сервисах после дампа?',k:'«Нет, там другой пароль» — ловушка повторов. Один утёкший пароль открывает все сервисы, где вы его повторили.'},
+    {c:'chain',trap:'yes',q:'Адрес не в скам-базах, значит он безопасен?',k:'Скам-базы отстают от новых адресов на дни и недели. Отсутствие ярлыка не проверка.'},
+    {c:'chain',trap:'yes',q:'Транзакция подтверждена сетью, значит получатель честен?',k:'Сеть подтверждает запись, а не намерение. Скам живёт в подтверждённых блоках.'},
+    {c:'chain',trap:'yes',q:'Средства прошли через миксер, значит след потерян?',k:'Миксеры оставляют временные и суммовые корреляции. Цепочка восстанавливается по паттернам ввода и вывода.'},
+    {c:'chain',trap:'yes',q:'Биржа без KYC, значит вывод не найти?',k:'Даже без KYC остаются IP, устройства и фиатные шлюзы. Анонимность биржи условна.'},
+    {c:'chain',trap:'yes',q:'Кошелёк новый, значит он одноразовый и пустой?',k:'Новые адреса финансируют с общих отправителей. Родство выдаёт отправитель, а не возраст адреса.'},
+    {c:'chain',trap:'yes',q:'Перевод на свою биржу, значит средства в безопасности?',k:'Биржа может заморозить актив по санкционному следу происхождения. Безопасность зависит от истории средств, а не от вашего аккаунта.'},
+    {c:'chain',trap:'yes',q:'Сумма маленькая, значит проверять не нужно?',k:'Малые суммы — тест канала перед крупным переводом. Скам проверяет маршрут小额ными тестами, а жертва расслабляется.'},
+    {c:'chain',trap:'yes',q:'Адрес помечен как биржевой, значит владелец известен?',k:'Биржевой ярлык — это пул тысяч клиентов. Владельца ищут по депозитному следу, а не по ярлыку.'},
+    {c:'chain',trap:'no',q:'Стоит искать общего отправителя у свежих адресов?',k:'«Нет, адреса же новые» — ловушка. Свежие кошельки финансируют с общих отправителей: общий отправитель и есть связь.'}
+  ];
+
+  var esc = function(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); };
+  function copyText(t){
+    if (navigator.clipboard && window.isSecureContext){
+      return navigator.clipboard.writeText(t).then(function(){return true;},function(){return legacy(t);});
+    }
+    return Promise.resolve(legacy(t));
+    function legacy(x){
+      var ta=document.createElement('textarea'); ta.value=x; ta.setAttribute('readonly','');
+      ta.style.position='fixed'; ta.style.top='-9999px'; document.body.appendChild(ta);
+      ta.select(); ta.setSelectionRange(0,99999);
+      var ok=false; try{ ok=document.execCommand('copy'); }catch(e){}
+      document.body.removeChild(ta); return ok;
+    }
+  }
+
+  var rail = document.getElementById('qRail'), card = document.getElementById('qCard');
+  var state = { cat:'all', pool:Q.slice(), answers:[], v:0 };
+
+  function poolFor(cat){ return cat==='all' ? Q.slice() : Q.filter(function(x){ return x.c===cat; }); }
+  function score(){ return state.answers.filter(function(a){ return !a.fell; }).length; }
+
+  function renderRail(){
+    rail.innerHTML = Object.keys(CATS).map(function(k){
+      var n = k==='all' ? Q.length : Q.filter(function(x){ return x.c===k; }).length;
+      return '<button class="qcat'+(state.cat===k?' on':'')+'" data-cat="'+k+'" aria-pressed="'+(state.cat===k)+'"><b>'+CATS[k].t+'</b><span>'+n+' вопросов, '+CATS[k].d+'</span></button>';
+    }).join('');
+  }
+
+  function render(){
+    var total = state.pool.length;
+    var done = state.answers.length;
+    var pct = total ? Math.round(done/total*100) : 0;
+    var head = '<div class="qmeta">'+
+      '<span class="qchip cat">'+esc(CATS[state.cat].t)+'</span>'+
+      '<span class="qchip">Вопрос '+Math.min(state.v+1,total)+' из '+total+'</span>'+
+      '<span class="qchip score">Обойдено '+score()+' из '+done+'</span>'+
+      '</div><div class="qtrack"><i style="width:'+pct+'%"></i></div>';
+
+    if (state.v >= total){
+      var s = score(), ratio = total ? s/total : 0;
+      var tone = ratio >= .8 ? 'ok' : ratio >= .5 ? 'warn' : 'bad';
+      var title = ratio >= .8 ? 'Интуиция работает' : ratio >= .5 ? 'Половина ловушек обойдена' : 'Ловушки сработали';
+      var missed = state.answers.map(function(a,i){ return a.fell ? state.pool[i] : null; }).filter(Boolean);
+      card.innerHTML = head + '<div class="verdict">'+
+        '<div class="big '+tone+'">'+s+' / '+total+'</div>'+
+        '<h3>'+title+'</h3>'+
+        '<p>Подвох обойдён в '+s+' вопросах из '+total+'. Каждый красный ответ ниже — место, где очевидное решение ведёт к ошибке. Именно эти места я проверяю вторым независимым источником в работе.</p>'+
+        (missed.length ? '<ul class="missed">'+missed.map(function(m){ return '<li><b>Пойманная ловушка</b>'+esc(m.q)+'</li>'; }).join('')+'</ul>' : '<p>Ни одной пойманной ловушки: редкий результат. Проверьте себя на другом отделе.</p>')+
+        '<div class="qacts">'+
+          '<button class="qbtn vio" data-act="restart">ПРОЙТИ ЗАНОВО</button>'+
+          '<button class="qbtn" data-act="copy">СКОПИРОВАТЬ РЕЗУЛЬТАТ</button>'+
+          '<a class="qbtn yes" href="request.html" style="display:inline-block;text-align:center">ПЕРЕДАТЬ ПРОВЕРКУ МНЕ →</a>'+
+        '</div></div>';
+      return;
+    }
+
+    var item = state.pool[state.v];
+    var answered = state.v < done;
+    var html = head + '<p class="qq">'+esc(item.q)+'</p>';
+    if (!answered){
+      html += '<div class="qbtns">'+
+        '<button class="qbtn yes" data-act="yes">ДА</button>'+
+        '<button class="qbtn no" data-act="no">НЕТ</button>'+
+        (state.v>0 ? '<button class="qbtn" data-act="back">← НАЗАД</button>' : '')+
+        '</div>';
+    } else {
+      var a = state.answers[state.v];
+      html += '<div class="qmeta"><span class="qchip '+(a.fell?'fell':'pass')+'">Ваш ответ: '+(a.a==='yes'?'ДА':'НЕТ')+(a.fell?' — попался':' — обошёл')+'</span></div>'+
+        '<div class="catch'+(a.fell?' bad':'')+'">'+
+          '<div class="ct">Подвох вопроса</div>'+
+          '<div class="cf">'+(a.fell?'Очевидный ответ — ловушка':'Вы обошли ловушку')+'</div>'+
+          '<p>'+esc(item.k)+'</p>'+
+        '</div>'+
+        '<div class="qacts">'+
+          '<button class="qbtn vio" data-act="next">'+(state.v+1>=total?'К ИТОГУ →':'ДАЛЬШЕ →')+'</button>'+
+          '<button class="qbtn" data-act="change">ИЗМЕНИТЬ ОТВЕТ</button>'+
+          (state.v>0 ? '<button class="qbtn" data-act="back">← НАЗАД</button>' : '')+
+        '</div>';
+    }
+    card.innerHTML = html;
+  }
+
+  card.addEventListener('click', function(e){
+    var b = e.target.closest('[data-act]'); if (!b) return;
+    var act = b.dataset.act;
+    if (act==='yes' || act==='no'){
+      if (state.v < state.answers.length) return;
+      var item = state.pool[state.v];
+      state.answers.push({ a:act, fell: act===item.trap });
+      render(); return;
+    }
+    if (act==='next'){ state.v = Math.min(state.v+1, state.pool.length); render(); return; }
+    if (act==='back'){ state.v = Math.max(state.v-1, 0); render(); return; }
+    if (act==='change'){ state.answers.length = state.v; render(); return; }
+    if (act==='restart'){ state.answers = []; state.v = 0; render(); return; }
+    if (act==='copy'){
+      var lines = ['Чек-лист с подвохом: '+CATS[state.cat].t, 'Обойдено ловушек: '+score()+' из '+state.pool.length];
+      state.answers.forEach(function(a,i){ if (a.fell) lines.push('Попался: '+state.pool[i].q+' (ответ '+(a.a==='yes'?'да':'нет')+')'); });
+      lines.push('Мосадов, OSINT и HUMINT');
+      copyText(lines.join('\n')).then(function(ok){
+        b.textContent = ok ? 'СКОПИРОВАНО' : 'НЕ ВЫШЛО';
+        setTimeout(function(){ b.textContent = 'СКОПИРОВАТЬ РЕЗУЛЬТАТ'; }, 1600);
+      });
+    }
+  });
+
+  rail.addEventListener('click', function(e){
+    var b = e.target.closest('[data-cat]'); if (!b) return;
+    state.cat = b.dataset.cat;
+    state.pool = poolFor(state.cat);
+    state.answers = []; state.v = 0;
+    renderRail(); render();
+    card.scrollIntoView({behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto':'smooth', block:'start'});
+  });
+
+  /* Стартовая категория из ссылки с главной, вопросы рисуются сразу */
+  var sp = new URLSearchParams(location.search);
+  var initial = sp.get('tree') || sp.get('cat') || (location.hash||'').replace('#','');
+  if (CATS[initial] && initial!=='all') state.cat = initial;
+  state.pool = poolFor(state.cat);
+  renderRail(); render();
+})();
+</script>
+</body>
+</html>

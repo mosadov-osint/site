@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Тест находимости — Мосадов</title>
+<meta name="description" content="12 вопросов о паролях, аккаунтах, утечках и цифровом следе. Итоговый балл находимости и план зачистки.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#050505">
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css">
+<style>
+  .page{padding:calc(var(--nav-h) + clamp(40px,6vw,80px)) 0 clamp(64px,8vw,110px)}
+  .c-header{position:relative;margin-bottom:clamp(40px,6vw,80px);padding:clamp(32px,5vw,64px) 0;border-bottom:2px solid var(--line)}
+  .c-header .meta{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--violet);margin-bottom:16px}
+  .c-header h1{font-family:var(--display);font-weight:900;font-size:clamp(42px,7vw,96px);line-height:.95;text-transform:uppercase;letter-spacing:-.02em;margin-bottom:20px}
+  .c-header h1 span{color:var(--violet)}
+  .c-header p{font-size:15px;line-height:1.65;color:var(--gray);max-width:64ch}
+  .c-progress{height:8px;background:var(--line);margin-bottom:20px;position:relative;border:2px solid var(--line-2)}
+  .c-progress i{position:absolute;inset:0 auto 0 0;background:var(--violet);transition:width .4s var(--ease)}
+  .c-counter{font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--gray);margin-bottom:28px}
+  .c-counter b{color:var(--violet-soft);font-weight:600}
+  .c-question{font-family:var(--display);font-weight:700;font-size:clamp(20px,3vw,34px);line-height:1.3;text-transform:uppercase;margin-bottom:32px;min-height:2.4em;letter-spacing:-.01em}
+  /* Кнопки ответов: обе всегда видимы на тёмном фоне */
+  .c-options{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:28px}
+  .c-opt{font-family:var(--display);font-weight:700;font-size:clamp(16px,2vw,22px);text-transform:uppercase;letter-spacing:.02em;padding:clamp(20px,3vw,30px);border:2px solid var(--line-2);background:var(--coal);color:#EDEDF2;cursor:pointer;transition:all .2s}
+  .c-opt:hover{transform:translateY(-3px);border-color:var(--violet);color:var(--violet-soft)}
+  .c-opt.yes{background:var(--violet);border-color:var(--violet);color:var(--black)}
+  .c-opt.yes:hover{background:var(--violet-soft);border-color:var(--violet-soft);color:var(--black)}
+  .c-opt.no{background:var(--surface);border-color:var(--line-2);color:#EDEDF2}
+  .c-opt.no:hover{border-color:var(--warn);color:var(--warn)}
+  .c-nav{display:flex;gap:12px;flex-wrap:wrap}
+  .c-btn{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;padding:14px 24px;border:2px solid var(--line-2);background:none;color:#EDEDF2;cursor:pointer;transition:all .2s}
+  .c-btn:hover{border-color:var(--violet);color:var(--violet-soft)}
+  .c-btn.vio{background:var(--violet);border-color:var(--violet);color:var(--black)}
+  .c-btn.vio:hover{background:var(--violet-soft)}
+  .c-result{display:none}
+  .c-result.show{display:block;animation:up .5s var(--ease) both}
+  .c-score-box{border:2px solid var(--line-2);background:var(--coal);padding:clamp(32px,5vw,56px);margin-bottom:32px;text-align:center}
+  .c-score{font-family:var(--display);font-weight:900;font-size:clamp(72px,14vw,160px);line-height:.9;margin-bottom:16px}
+  .c-score.low{color:var(--ok)}
+  .c-score.mid{color:var(--warn)}
+  .c-score.high{color:var(--bad)}
+  .c-score-label{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--gray)}
+  .c-title{font-family:var(--display);font-weight:700;font-size:clamp(24px,3.4vw,36px);text-transform:uppercase;margin-bottom:20px;letter-spacing:-.01em}
+  .c-desc{font-size:15px;line-height:1.65;color:var(--gray);max-width:64ch;margin-bottom:36px}
+  .c-issues{list-style:none;margin-bottom:36px;border-top:2px solid var(--line)}
+  .c-issues li{padding:20px 0;border-bottom:2px solid var(--line);font-size:14px;line-height:1.6;color:#D6D6DE}
+  .c-issues li b{display:block;font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--bad);margin-bottom:8px}
+  .c-plan{background:var(--coal);color:#fff;padding:clamp(28px,4vw,40px);margin-bottom:36px;border:2px solid var(--violet)}
+  .c-plan h4{font-family:var(--display);font-weight:700;font-size:20px;text-transform:uppercase;margin-bottom:24px;color:var(--violet-soft)}
+  .c-plan ol{list-style:none;counter-reset:plan}
+  .c-plan li{counter-increment:plan;padding:16px 0 16px 52px;position:relative;font-size:14px;line-height:1.6;color:#D6D6DE;border-bottom:1px solid var(--line)}
+  .c-plan li:last-child{border:none}
+  .c-plan li::before{content:counter(plan);position:absolute;left:0;top:16px;width:36px;height:36px;background:var(--violet);color:var(--black);font-family:var(--mono);font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center}
+  .c-actions{display:flex;gap:12px;flex-wrap:wrap}
+  @media (max-width:640px){.c-options{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="nav">
+  <div class="nav-in">
+    <a class="logo" href="index.html">МОСАДОВ<small>OSINT и HUMINT</small></a>
+    <nav class="nav-links" aria-label="Разделы">
+      <a href="index.html">Главная</a>
+      <a href="checklists.html">Чек-листы</a>
+      <a href="services.html">Услуги и цены</a>
+      <a href="glossary.html">Глоссарий</a>
+      <a href="reviews.html">Обзоры</a>
+      <a href="check.html" class="on">Тест находимости</a>
+    </nav>
+    <button class="burger" id="burger" aria-label="Меню" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    <a class="nav-cta" href="request.html">Заявка</a>
+  </div>
+</header>
+<nav class="mobile-menu" id="mobileMenu" aria-label="Мобильное меню">
+  <a href="index.html">Главная</a><a href="checklists.html">Чек-листы</a><a href="services.html">Услуги и цены</a>
+  <a href="glossary.html">Глоссарий</a><a href="reviews.html">Обзоры</a><a href="check.html">Тест находимости</a>
+  <a href="request.html">Оставить заявку →</a>
+</nav>
+
+<main class="page">
+  <div class="wrap">
+    <div class="c-header rv">
+      <div class="meta">Что о вас найдут за вечер</div>
+      <h1>Тест <span>находимости</span></h1>
+      <p>12 вопросов о паролях, аккаунтах, утечках и цифровом следе. Отвечайте честно — тест не собирает данные, всё считается локально. В конце — балл находимости и пошаговый план зачистки.</p>
+    </div>
+
+    <div class="rv" id="cQuiz">
+      <div class="c-progress"><i id="cBar"></i></div>
+      <div class="c-counter">Вопрос <b id="cNum">1</b> из <b>12</b></div>
+      <p class="c-question" id="cQuestion"></p>
+      <div class="c-options" id="cOptions">
+        <button class="c-opt yes" data-a="yes">ДА</button>
+        <button class="c-opt no" data-a="no">НЕТ</button>
+      </div>
+      <div class="c-nav">
+        <button class="c-btn" id="cBack">← НАЗАД</button>
+      </div>
+    </div>
+
+    <div class="c-result" id="cResult">
+      <div class="c-score-box">
+        <div class="c-score" id="cScore"></div>
+        <div class="c-score-label">Находимость</div>
+      </div>
+      <h3 class="c-title" id="cTitle"></h3>
+      <p class="c-desc" id="cDesc"></p>
+      <ul class="c-issues" id="cIssues"></ul>
+      <div class="c-plan">
+        <h4>План зачистки</h4>
+        <ol id="cPlan"></ol>
+      </div>
+      <div class="c-actions">
+        <button class="c-btn vio" id="cRestart2">ПРОЙТИ ЗАНОВО</button>
+        <button class="c-btn" id="cCopy">СКОПИРОВАТЬ РЕЗУЛЬТАТ</button>
+        <a class="c-btn vio" href="request.html" style="display:inline-block;text-align:center">ЗАКАЗАТЬ АУДИТ →</a>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-meta">
+      <div class="coords">55°45'21.4"N 37°37'04.8"E<br>Мосадов, <span data-year></span></div>
+      <canvas id="cubes" width="218" height="90" aria-label="Матрица кубов"></canvas>
+      <div class="copy">© <span data-year></span> Мосадов. Факты проверены.</div>
+    </div>
+  </div>
+</footer>
+
+<script src="site.js"></script>
+<script>
+(function(){
+  'use strict';
+  var Q = [
+    {q:'Вы используете один и тот же пароль на нескольких сервисах?',risk:3,issue:'Повтор пароля',plan:'Смените пароли на уникальные для каждого сервиса. Используйте менеджер паролей.'},
+    {q:'У вас включена SMS-двухфакторная аутентификация (2FA)?',risk:1,issue:'SMS-2FA уязвима',plan:'Перейдите на 2FA через приложение (Google Authenticator, Authy) или аппаратный ключ.'},
+    {q:'Вы проверяли свою почту на участие в утечках (Have I Been Pwned)?',risk:2,issue:'Неизвестные утечки',plan:'Проверьте почту на haveibeenpwned.com и смените пароли во всех найденных утечках.'},
+    {q:'У вас есть старые аккаунты в соцсетях, которыми вы не пользуетесь?',risk:2,issue:'Мёртвые аккаунты',plan:'Удалите или обезличьте старые аккаунты. Проверьте кэши и архивы.'},
+    {q:'Ваше резюме или анкета доступны в открытом доступе?',risk:2,issue:'Публичные документы',plan:'Запросите удаление у площадок или обезличьте данные.'},
+    {q:'Вы публикуете геотеги в соцсетях?',risk:2,issue:'Геолокация',plan:'Отключите геотеги или публикуйте посты с задержкой.'},
+    {q:'Ваш номер телефона привязан к аккаунтам в соцсетях?',risk:2,issue:'Номер как идентификатор',plan:'Отвяжите номер от аккаунтов, используйте отдельный номер для регистраций.'},
+    {q:'Вы используете одно и то же фото профиля на разных площадках?',risk:1,issue:'Обратный поиск фото',plan:'Используйте разные фото или аватары на разных площадках.'},
+    {q:'Ваши аккаунты привязаны к личной почте?',risk:2,issue:'Почта как ключ',plan:'Создайте отдельную почту для регистраций и важных аккаунтов.'},
+    {q:'Вы давали согласие на обработку данных на сайтах?',risk:1,issue:'Согласия на обработку',plan:'Отозвите согласия на обработку данных там, где это возможно.'},
+    {q:'Вы проверяли, какие данные о вас есть в открытых реестрах?',risk:2,issue:'Открытые реестры',plan:'Проверьте себя в ЕГРЮЛ, картотеке судов, реестре залогов.'},
+    {q:'Вы знаете, что можно найти о вас по нику в поисковике?',risk:2,issue:'Никнейм-разведка',plan:'Погуглите свой ник и посмотрите, что находится. Закройте или удалите лишнее.'}
+  ];
+  var answers = [];
+  var quiz = document.getElementById('cQuiz'), result = document.getElementById('cResult'),
+      bar = document.getElementById('cBar'), num = document.getElementById('cNum'),
+      question = document.getElementById('cQuestion'), options = document.getElementById('cOptions'),
+      back = document.getElementById('cBack'),
+      restart2 = document.getElementById('cRestart2'), copy = document.getElementById('cCopy');
+
+  /* Правильный подсчёт: риск берётся по индексу ответа, а не через indexOf */
+  function score(){
+    var s = 0;
+    for (var i = 0; i < answers.length; i++) if (answers[i]) s += Q[i].risk;
+    return s;
+  }
+  function maxScore(){
+    var m = 0;
+    for (var i = 0; i < Q.length; i++) m += Q[i].risk;
+    return m;
+  }
+  function render(){
+    var i = answers.length;
+    bar.style.width = (i / Q.length * 100) + '%';
+    if (i >= Q.length){ showResult(); return; }
+    num.textContent = i + 1;
+    question.textContent = Q[i].q;
+    back.style.display = i > 0 ? '' : 'none';
+  }
+  function showResult(){
+    quiz.style.display = 'none';
+    result.classList.add('show');
+    var pct = Math.round(score() / maxScore() * 100);
+    var scoreEl = document.getElementById('cScore');
+    scoreEl.textContent = pct + '%';
+    scoreEl.className = 'c-score ' + (pct < 30 ? 'low' : pct < 60 ? 'mid' : 'high');
+    document.getElementById('cTitle').textContent = pct < 30 ? 'Низкая находимость' : pct < 60 ? 'Средняя находимость' : 'Высокая находимость';
+    document.getElementById('cDesc').textContent = pct < 30
+      ? 'О вас найдут немного. Поддерживайте гигиену и проверяйте себя раз в квартал.'
+      : pct < 60
+      ? 'О вас найдут заметный объём данных. Есть точки роста: следуйте плану ниже.'
+      : 'О вас найдут много. Рекомендуется полный аудит цифрового следа.';
+    var issues = document.getElementById('cIssues');
+    var html = '';
+    for (var i = 0; i < answers.length; i++){
+      if (answers[i]) html += '<li><b>Найдено: ' + Q[i].issue + '</b>' + Q[i].plan + '</li>';
+    }
+    issues.innerHTML = html || '<li>Проблемных мест не обнаружено. Поддерживайте текущий уровень.</li>';
+    var plan = document.getElementById('cPlan');
+    var phtml = '';
+    for (var j = 0; j < answers.length; j++){
+      if (answers[j]) phtml += '<li>' + Q[j].plan + '</li>';
+    }
+    plan.innerHTML = phtml || '<li>Продолжайте в том же духе: уникальные пароли, 2FA, регулярные проверки.</li>';
+  }
+  options.addEventListener('click', function(e){
+    var btn = e.target.closest('.c-opt'); if (!btn) return;
+    answers.push(btn.dataset.a === 'yes');
+    render();
+  });
+  back.addEventListener('click', function(){ answers.pop(); quiz.style.display = ''; result.classList.remove('show'); render(); });
+  function restart(){ answers = []; quiz.style.display = ''; result.classList.remove('show'); render(); }
+  restart2.addEventListener('click', restart);
+  copy.addEventListener('click', function(){
+    var pct = Math.round(score() / maxScore() * 100);
+    var lines = ['Тест находимости Мосадов', 'Результат: ' + pct + '% (' + (pct < 30 ? 'низкая' : pct < 60 ? 'средняя' : 'высокая') + ' находимость)', ''];
+    for (var i = 0; i < answers.length; i++) if (answers[i]) lines.push('— ' + Q[i].issue + ': ' + Q[i].plan);
+    MOS.copy(lines.join('\n')).then(function(ok){
+      copy.textContent = ok ? 'СКОПИРОВАНО' : 'НЕ ВЫШЛО';
+      setTimeout(function(){ copy.textContent = 'СКОПИРОВАТЬ РЕЗУЛЬТАТ'; }, 1600);
+    });
+  });
+  render();
+})();
+</script>
+</body>
+</html>

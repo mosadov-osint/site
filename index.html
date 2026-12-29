@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>МОСАДОВ — OSINT и HUMINT, расследования по открытым источникам</title>
+<meta name="description" content="Мосадов: OSINT-расследования, верификация контента, аудит цифрового следа, наставничество. Новогодние цены до 10.01.2027.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#050505">
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css">
+<style>
+  .stats{padding:clamp(56px,8vw,100px) 0 clamp(56px,8vw,96px) !important}
+  .stats-grid{gap:14px;margin-bottom:0}
+  .stat{padding:16px 18px;gap:14px}
+  .stat b{font-size:clamp(24px,2.8vw,34px)}
+  .stat .lab{font-size:10px;letter-spacing:.12em}
+  .stat .sub{font-size:9.5px}
+  @media (max-width:640px){
+    .stats{padding:clamp(40px,9vw,64px) 0 clamp(48px,9vw,64px) !important}
+    .stat{padding:14px 16px;gap:12px}
+    .stat b{font-size:26px}
+  }
+
+  body .about::before{
+    background-image:
+      linear-gradient(100deg, rgba(255,255,255,.82) 0%, rgba(255,255,255,.64) 55%, rgba(255,255,255,.50) 100%),
+      var(--sec-img, none),
+      radial-gradient(42% 60% at 80% 42%, rgba(124,58,237,.12), transparent 70%),
+      repeating-linear-gradient(115deg, rgba(11,11,13,.035) 0 2px, transparent 2px 9px),
+      repeating-linear-gradient(65deg, rgba(11,11,13,.025) 0 1px, transparent 1px 7px);
+    background-position:center, center, 80% 42%, center, center;
+    background-size:auto, cover, auto, auto, auto;
+    background-repeat:no-repeat;
+  }
+  body .about .about-grid > div{background:rgba(255,255,255,.90);padding:clamp(18px,3vw,30px);border-left:3px solid var(--violet-deep)}
+  body .about .about-text .fade{color:#6a6a72}
+  body .about .about-label{color:var(--ink);text-shadow:0 1px 0 rgba(255,255,255,.9),0 0 22px rgba(255,255,255,.7)}
+  body .about .about-note{color:#3a3a42}
+
+  body .svc-block{
+    background-image:
+      linear-gradient(100deg, rgba(5,5,5,.94), rgba(5,5,5,.70)),
+      var(--sec-img, none),
+      radial-gradient(30% 40% at 80% 46%, rgba(168,85,247,.22), transparent 70%),
+      repeating-linear-gradient(180deg, rgba(237,239,242,.05) 0 40px, rgba(124,58,237,.12) 40px 42px, transparent 42px 80px),
+      linear-gradient(180deg,#0A0A0C,#050505);
+    background-position: center, center, 80% 46%, center, center;
+    background-size: auto, cover, auto, auto, auto;
+    background-repeat: no-repeat;
+  }
+  body .depts{
+    background-image:
+      linear-gradient(100deg, rgba(255,255,255,.96), rgba(255,255,255,.88)),
+      var(--sec-img, none),
+      radial-gradient(30% 40% at 80% 46%, rgba(124,58,237,.10), transparent 70%),
+      repeating-linear-gradient(0deg, rgba(11,11,13,.06) 0 1px, transparent 1px 34px),
+      repeating-linear-gradient(90deg, rgba(11,11,13,.06) 0 1px, transparent 1px 34px),
+      linear-gradient(180deg,#FFFFFF,#F4F4F6);
+    background-position: center, center, 80% 46%, center, center, center;
+    background-size: auto, cover, auto, auto, auto, auto;
+    background-repeat: no-repeat;
+  }
+  body .manifest{
+    background-image:
+      linear-gradient(100deg, rgba(5,5,5,.90), rgba(5,5,5,.62)),
+      var(--sec-img, none),
+      repeating-radial-gradient(circle at 80% 46%, rgba(168,85,247,.14) 0 2px, transparent 2px 13px),
+      radial-gradient(30% 40% at 80% 46%, rgba(124,58,237,.18), transparent 70%),
+      linear-gradient(180deg,#0A0A0C,#050505);
+    background-position: center, center, 80% 46%, 80% 46%, center;
+    background-size: auto, cover, auto, auto, auto;
+    background-repeat: no-repeat;
+  }
+
+  .req-single{max-width:760px;margin:0 auto}
+  .req-single .req{border-bottom:1px solid var(--line);padding:20px 22px}
+  .req-single .req:last-of-type{border-bottom:none}
+  .req-single pre{font-family:var(--mono);font-size:13px;line-height:1.65;color:#D6D6DE;white-space:pre-wrap;word-break:break-word;margin:10px 0 0}
+
+  .chk-block{padding:clamp(72px,10vw,140px) 0}
+  .chk-block .kicker{color:var(--gray-2)}
+  .chk-block .h2{color:var(--ink)}
+  .chk-block .h2 span{color:var(--ink);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:8px}
+  .chk-block .lead{color:var(--gray-2)}
+  .mgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;align-items:stretch}
+  .mcard{background:var(--paper);border:1.5px solid var(--ink);padding:26px 24px;display:flex;flex-direction:column;color:var(--ink)}
+  .mcard .tag{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gray-2);margin-bottom:12px}
+  .mcard h3{font-family:var(--display);font-weight:700;font-size:17px;text-transform:uppercase;line-height:1.25;margin-bottom:14px}
+  .mrow{padding:9px 0;border-bottom:1px solid #E3E3E9;font-size:13.5px;line-height:1.5}
+  .mrow b{display:block;font-family:var(--mono);font-weight:600;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--gray-2);margin-bottom:3px}
+  .mcard .steps{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--gray-2);padding:10px 0 16px}
+  .mcard .btn{display:block;text-align:center;background:var(--ink);color:#fff;font-family:var(--mono);font-weight:600;font-size:12px;letter-spacing:.12em;padding:13px;margin-top:auto;transition:background .2s,color .2s}
+  .mcard .btn:hover{background:var(--gray-2)}
+  .mcard.inv{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .mcard.inv .tag,.mcard.inv .mrow b,.mcard.inv .steps{color:var(--gray)}
+  .mcard.inv .mrow{border-color:#2A2A30}
+  .mcard.inv .btn{background:#fff;color:var(--ink)}
+  .mcard.inv .btn:hover{background:var(--fade)}
+  .chk-foot{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-top:26px}
+  .chk-foot p{font-size:13.5px;color:var(--gray-2);max-width:64ch}
+  @media (max-width:760px){.mgrid{grid-template-columns:1fr}}
+
+  .svc{color:var(--ink)}
+  .svc-block{padding:clamp(72px,9vw,130px) 0}
+  .svc-desc{font-size:13.5px;line-height:1.55;color:var(--gray-2);margin-bottom:12px}
+  .svc.hot .svc-desc{color:rgba(0,0,0,.72)}
+  .goal{font-size:14px;line-height:1.5;margin-bottom:14px}
+  .goal b{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;display:block;margin-bottom:3px;color:var(--gray-2)}
+  .svc.hot .goal b{color:rgba(0,0,0,.65)}
+  .svc-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap}
+  .svc-head .h2{margin-bottom:0}
+  .old{font-family:var(--mono);font-size:13px;font-weight:400;color:var(--gray-2);text-decoration:line-through;margin-right:10px}
+  .svc .old{color:#8a8a92}
+  .ny{display:inline-block;font-family:var(--mono);font-size:9px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--violet-deep);border:1px solid var(--violet-deep);padding:4px 9px;margin-bottom:10px}
+  .svc.hot .ny{color:var(--black);border-color:var(--black)}
+  .tz-line{margin-top:28px;font-size:15px;line-height:1.65;color:#C9C9D2;max-width:80ch}
+
+  .ny-strip{border:1.5px solid var(--violet);background:linear-gradient(120deg,rgba(168,85,247,.16),rgba(196,181,253,.05) 60%,rgba(168,85,247,.10));padding:clamp(20px,3vw,30px);display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:clamp(24px,3vw,36px)}
+  .ny-strip .left{max-width:56ch}
+  .ny-strip h3{font-family:var(--display);font-weight:900;font-size:clamp(18px,2.6vw,28px);text-transform:uppercase;line-height:1.15;margin:8px 0 8px}
+  .ny-strip p{font-size:13.5px;line-height:1.6;color:#D6D6DE}
+  .ny-strip .right{text-align:right}
+  .ny-strip .price{font-family:var(--display);font-weight:900;font-size:clamp(34px,4.4vw,52px);color:#fff;line-height:1}
+  .ny-strip .price .old{font-size:15px;color:var(--gray-2);vertical-align:super}
+  .ny-strip .btn{display:inline-block;margin-top:12px;font-family:var(--mono);font-weight:600;font-size:11px;letter-spacing:.12em;background:var(--violet);color:var(--black);padding:13px 20px;transition:background .2s}
+  .ny-strip .btn:hover{background:var(--violet-soft)}
+  @media (max-width:760px){.ny-strip .right{text-align:left}}
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="nav">
+  <div class="nav-in">
+    <a class="logo" href="#top" aria-label="Мосадов, на главную">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><g fill="currentColor"><ellipse cx="24" cy="14" rx="6" ry="7"/><ellipse cx="24" cy="26" rx="5" ry="6"/><ellipse cx="24" cy="38" rx="7" ry="9"/></g><g stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"><path d="M21 8 C18 3 14 2 11 3"/><path d="M27 8 C30 3 34 2 37 3"/><path d="M19 24 C13 22 9 24 6 28"/><path d="M29 24 C35 22 39 24 42 28"/><path d="M19 30 C14 32 11 36 10 41"/><path d="M29 30 C34 32 37 36 38 41"/></g><circle cx="26" cy="12" r="1.8" fill="#fff"/></svg>
+      МОСАДОВ<small>OSINT и HUMINT</small>
+    </a>
+    <nav class="nav-links" aria-label="Разделы">
+      <a href="#about" data-sec="about">Обо мне</a>
+      <a href="#requests" data-sec="requests">Заявки</a>
+      <a href="#checklists" data-sec="checklists">Чек-листы</a>
+      <a href="#services" data-sec="services">Услуги</a>
+      <a href="#departments" data-sec="departments">Отделы</a>
+    </nav>
+    <button class="burger" id="burger" aria-label="Меню" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    <a class="nav-cta" href="request.html">Заявка</a>
+  </div>
+</header>
+<nav class="mobile-menu" id="mobileMenu" aria-label="Мобильное меню">
+  <a href="#about">Обо мне</a><a href="#requests">Заявки</a><a href="#checklists">Чек-листы</a>
+  <a href="checklists.html">Пройти чек-лист</a><a href="#services">Услуги</a>
+  <a href="services.html">Все услуги и цены</a><a href="#departments">Отделы</a><a href="#free">Бесплатно</a>
+  <a href="request.html">Оставить заявку →</a>
+</nav>
+
+<section class="hero" id="top">
+  <div class="hero-media"><img alt="Светящийся образец-муравей в вакуумной упаковке с рамками-аннотациями"></div>
+  <div class="hero-light" aria-hidden="true"></div>
+  <div class="hero-vignette" aria-hidden="true"></div>
+  <div class="hero-coords" aria-hidden="true">55°45'21.4"N<br>37°37'04.8"E</div>
+  <div class="hero-barcode" aria-hidden="true"></div>
+  <div class="hero-content">
+    <div>
+      <p class="hero-kicker">Факты проверены</p>
+      <h1>Ваше дело<br>уже <span>открыто.</span></h1>
+      <p class="hero-sub">Разведка по открытым источникам: верификация, досье, аудит цифрового следа. Без догадок, только факты с доказательствами.</p>
+    </div>
+    <aside class="hero-card">
+      <p>Один исследователь и один метод. Каждый факт со ссылкой на источник и уровнем уверенности.</p>
+      <div class="meta">6 отделов, 25 позиций, ответ 24ч</div>
+      <a class="btn" href="request.html">Оставить заявку</a>
+    </aside>
+  </div>
+</section>
+
+<section class="paper about" id="about">
+  <div class="wrap about-grid">
+    <h2 class="about-label rv">Что такое<br><em>OSINT?</em></h2>
+    <div class="rv">
+      <p class="about-text">OSINT — это разведка по открытым источникам: соцсети, реестры, архивы, утечки, метаданные. Всё, что уже лежит в сети, но никто не связал в одну картину. <span class="fade">Я связываю. Проверяю каждый факт двумя независимыми источниками и отдаю отчёт, который можно показать юристу, редактору или следователю.</span></p>
+      <p class="about-note">HUMINT — когда открытых данных мало, работаю с людьми и контекстом. Законно, аккуратно, результативно.</p>
+    </div>
+  </div>
+</section>
+
+<section class="paper stats">
+  <div class="wrap stats-grid">
+    <div class="stat rv"><b>40+</b><span class="lab">Площадок в работе<span class="sub">реестры, архивы, кэши, утечки, блокчейн</span></span></div>
+    <div class="stat rv"><b>24ч</b><span class="lab">Ответ на заявку<span class="sub">дедлайны СМИ вне очереди</span></span></div>
+    <div class="stat rv"><b>−25%</b><span class="lab">Новогодний прайс<span class="sub">до 10.01.2027, максимум 125 долларов</span></span></div>
+  </div>
+</section>
+
+<section class="practice" id="requests">
+  <div class="wrap">
+    <p class="kicker rv">Приём дел</p>
+    <h2 class="h2 rv">Заявки, которые <span>мне пишут</span></h2>
+    <p class="lead rv" style="margin-bottom:clamp(28px,4vw,44px)">Три типовых направления. Выбери своё — шаблон подставится в форму автоматически.</p>
+    <div class="panel rv req-single">
+      <div class="panel-head"><h3>Типовые задачи</h3><span class="code">3 направления</span></div>
+      <article class="req">
+        <div class="req-meta"><span class="chip src">Расследование</span><span class="chip">3–7 дней</span></div>
+        <pre>Due Diligence контрагента, досье на человека, проверка компании, блокчейн-разведка, поиск удалённого контента.
+
+Зачем: не отдать деньги номиналу, найти бенефициара, восстановить цепочку транзакций, собрать материал для заявления.</pre>
+      </article>
+      <article class="req">
+        <div class="req-meta"><span class="chip src">Верификация</span><span class="chip">1–2 дня</span></div>
+        <pre>Проверка фото и видео на оригинальность, геолокация кадра, проверка документов, deepfake-анализ.
+
+Зачем: не выпустить старый или чужой кадр, подтвердить место и время съёмки, установить подлинность документа.</pre>
+      </article>
+      <article class="req">
+        <div class="req-meta"><span class="chip src">Аудит и защита</span><span class="chip">1–2 дня</span></div>
+        <pre>Аудит цифрового следа, проверка утечек, защита после инцидента, аудит аккаунтов.
+
+Зачем: понять, что о вас найдут посторонние, закрыть точки входа, скомпрометированные пароли и доступы.</pre>
+      </article>
+      <a class="req-cta" href="request.html">ВЫБРАТЬ ЗАДАЧУ И ОСТАВИТЬ ЗАЯВКУ →</a>
+    </div>
+  </div>
+</section>
+
+<section class="manifest">
+  <div class="wrap">
+    <h2 class="rv">Каждый факт <span>с доказательством.</span></h2>
+    <p class="rv">Источник, дата фиксации, уровень уверенности</p>
+    <div class="manifest-chips rv">
+      <span>Два независимых источника</span>
+      <span>PDF для суда и СМИ</span>
+      <span>Возврат предоплаты, если недостижимо</span>
+    </div>
+  </div>
+</section>
+
+<section class="paper chk-block" id="checklists">
+  <div class="wrap">
+    <p class="kicker rv">Бесплатно, без регистрации</p>
+    <h2 class="h2 rv">Чек-листы: <span>для чего и для кого</span></h2>
+    <p class="lead rv" style="margin-bottom:clamp(28px,4vw,44px)">Четыре ходовых примера из шести базовых алгоритмов. Каждый шаг — вопрос с двумя ответами, ответ ведёт по своей ветке к вердикту. Полный набор вариантов и сам инструмент живут на странице чек-листов.</p>
+    <div class="mgrid">
+      <article class="mcard rv">
+        <div class="tag">Контрагент</div>
+        <h3>Контрагент перед сделкой</h3>
+        <div class="mrow"><b>Для кого</b>Предприниматели, закупки, бухгалтеры</div>
+        <div class="mrow"><b>Для чего</b>Не отдать деньги номиналу и должнику до подписания</div>
+        <div class="steps">4 шага, ветки да и нет</div>
+        <a class="btn" href="checklists.html?tree=dd">ПРОЙТИ →</a>
+      </article>
+      <article class="mcard rv">
+        <div class="tag">Фото</div>
+        <h3>Фото к публикации</h3>
+        <div class="mrow"><b>Для кого</b>Редакции, блогеры, пресс-службы</div>
+        <div class="mrow"><b>Для чего</b>Не выпустить старый или чужой кадр как свежий</div>
+        <div class="steps">4 шага, ветки да и нет</div>
+        <a class="btn" href="checklists.html?tree=photo">ПРОЙТИ →</a>
+      </article>
+      <article class="mcard inv rv">
+        <div class="tag">Утечки</div>
+        <h3>Утечки почты и номера</h3>
+        <div class="mrow"><b>Для кого</b>Все, кто платит и регистрируется онлайн</div>
+        <div class="mrow"><b>Для чего</b>Понять, какие пароли уже лежат в базах</div>
+        <div class="steps">3 шага, ветки да и нет</div>
+        <a class="btn" href="checklists.html?tree=leak">ПРОЙТИ →</a>
+      </article>
+      <article class="mcard rv">
+        <div class="tag">Блокчейн</div>
+        <h3>Кошелёк перед переводом</h3>
+        <div class="mrow"><b>Для кого</b>Плательщики, бухгалтеры, трейдеры</div>
+        <div class="mrow"><b>Для чего</b>Не отправить средства в скам или под санкции</div>
+        <div class="steps">4 шага, ветки да и нет</div>
+        <a class="btn" href="checklists.html?tree=chain">ПРОЙТИ →</a>
+      </article>
+    </div>
+    <div class="chk-foot rv">
+      <p>Вердикты трёх цветов: зелёный — можно действовать, жёлтый — нужны доп. проверки, красный — стоп и риск. Результат прохождения копируется одной кнопкой и прикладывается к заявке.</p>
+      <a class="lnk" style="color:var(--ink);border-color:var(--ink)" href="checklists.html">ОТКРЫТЬ ИНСТРУМЕНТ →</a>
+    </div>
+  </div>
+</section>
+
+<section class="svc-block" id="services">
+  <div class="wrap">
+    <div class="svc-head">
+      <div>
+        <p class="kicker rv">Шесть ходовых услуг · новогодний прайс</p>
+        <h2 class="h2 rv"><span class="hang-word">Услуги<span class="hang" data-sale-tag aria-hidden="true"></span></span> и <span>стоимость</span></h2>
+      </div>
+      <a class="lnk-dark rv" href="services.html">ВСЕ 25 ПОЗИЦИЙ И ПАКЕТ →</a>
+    </div>
+
+    <div class="ny-strip rv">
+      <div class="left">
+        <span class="ny" style="color:var(--violet-soft);border-color:var(--violet-soft)">❄ Новогоднее предложение · до 10.01.2027</span>
+        <h3>Новогодний аудит «Под ёлку»</h3>
+        <p>След, утечки, аккаунты, план защиты и консультация одним пакетом. Максимальная позиция прайса на весь праздник.</p>
+      </div>
+      <div class="right">
+        <div class="price"><span class="old">$166</span>$125</div>
+        <a class="btn" href="request.html?type=Новогодний аудит «Под ёлку»">ЗАБРАТЬ ПАКЕТ →</a>
+      </div>
+    </div>
+
+    <div class="svc-grid">
+      <article class="svc rv">
+        <div class="tag">1–2 дня</div>
+        <span class="ny">❄ НГ −21%</span>
+        <h3>Проверка продавца</h3>
+        <p class="svc-desc">Смотрю площадку и продавца до того, как вы отправите деньги.</p>
+        <div class="price"><span class="old">$19</span>$15 <small>за задачу</small></div>
+        <div class="goal"><b>Цель</b>Вердикт «можно ли платить» до оплаты, со ссылками на жалобы и скам-базы</div>
+        <ul><li>Возраст домена и отзывы</li><li>Скам-базы и жалобы</li><li>Короткий вердикт с источниками</li></ul>
+        <a class="btn" href="request.html?type=Проверка продавца или магазина">Оставить заявку</a>
+      </article>
+      <article class="svc rv">
+        <div class="tag">1–2 дня</div>
+        <span class="ny">❄ НГ −21%</span>
+        <h3>Верификация фото и видео</h3>
+        <p class="svc-desc">Устанавливаю, оригинал ли кадр, где и когда он снят.</p>
+        <div class="price"><span class="old">$24</span>$19 <small>за задачу</small></div>
+        <div class="goal"><b>Цель</b>Оригинал или монтаж, место и время съёмки, уверенность для публикации</div>
+        <ul><li>Метаданные и ошибки сжатия</li><li>Обратный поиск кадра</li><li>Вердикт с уровнем уверенности</li></ul>
+        <a class="btn" href="request.html?type=Фото и видео">Оставить заявку</a>
+      </article>
+      <article class="svc rv">
+        <div class="tag">1–2 дня</div>
+        <span class="ny">❄ НГ −24%</span>
+        <h3>Аудит цифрового следа</h3>
+        <p class="svc-desc">Показываю, что о вас находят посторонние, и что с этим делать.</p>
+        <div class="price"><span class="old">$33</span>$25 <small>за задачу</small></div>
+        <div class="goal"><b>Цель</b>Карта того, что о вас найдут посторонние, и пошаговый план зачистки</div>
+        <ul><li>Карта упоминаний и аккаунтов</li><li>Список точек входа</li><li>План зачистки по шагам</li></ul>
+        <a class="btn" href="request.html?type=Аудит цифрового следа">Оставить заявку</a>
+      </article>
+      <article class="svc hot rv">
+        <div class="tag">3–7 дней, основной формат</div>
+        <span class="ny">❄ НГ −24%</span>
+        <h3>Due Diligence контрагента</h3>
+        <p class="svc-desc">Проверяю компанию и людей за ней до подписания и оплаты.</p>
+        <div class="price"><span class="old">$99</span>$75 <small>за дело</small></div>
+        <div class="goal"><b>Цель</b>Бенефициары, номиналы, суды и долги: решение по сделке до подписания</div>
+        <ul><li>Бенефициары и номиналы</li><li>Суды и исполнительные производства</li><li>Вердикт по сделке с рисками</li></ul>
+        <a class="btn" href="request.html?type=Due Diligence контрагента">Оставить заявку</a>
+      </article>
+      <article class="svc rv">
+        <div class="tag">3–7 дней</div>
+        <span class="ny">❄ НГ −24%</span>
+        <h3>Блокчейн-разведка</h3>
+        <p class="svc-desc">Веду цепочку транзакций до точек вывода и владельца.</p>
+        <div class="price"><span class="old">$99</span>$75 <small>за дело</small></div>
+        <div class="goal"><b>Цель</b>Цепочки транзакций, миксеры и точки вывода с KYC для заявления</div>
+        <ul><li>Граф транзакций</li><li>Миксеры и обменники</li><li>Точки вывода с KYC</li></ul>
+        <a class="btn" href="request.html?type=Блокчейн-разведка">Оставить заявку</a>
+      </article>
+      <article class="svc rv">
+        <div class="tag">2 недели</div>
+        <span class="ny">❄ НГ −25%</span>
+        <h3>Сопровождение кейса</h3>
+        <p class="svc-desc">Две недели работаю рядом: ваш кейс, мои методы и контроль.</p>
+        <div class="price"><span class="old">$119</span>$89 <small>за кейс</small></div>
+        <div class="goal"><b>Цель</b>Две недели работы рядом со мной: от вводных до финального отчёта вместе</div>
+        <ul><li>Ежедневные созвоны</li><li>Проверка каждого шага</li><li>Финальный отчёт вместе</li></ul>
+        <a class="btn" href="request.html?type=Сопровождение кейса">Оставить заявку</a>
+      </article>
+    </div>
+    <p class="tz-line rv">Техническое задание важнее всего, по нему мне будет известно с чего начинать и когда заканчивать.</p>
+  </div>
+</section>
+
+<section class="paper depts" id="departments">
+  <div class="wrap depts-grid">
+    <div class="depts-label rv">
+      <p class="kicker">Другие отделы</p>
+      <h2 class="h2">Как я <span>работаю</span></h2>
+      <p>Гарантии, наставничество, работа со СМИ и юристами, структура отчётов, инструменты и статьи в одном индексе.</p>
+    </div>
+    <div class="rv">
+      <details class="dep" id="guarantees">
+        <summary><span class="idx">01</span><span class="ttl">Гарантии</span><span class="pm"></span></summary>
+        <div class="dep-body">
+          <p>Работаю только законными методами и держу конфиденциальность каждой заявки. Отчёт можно показать юристу, редактору или следователю.</p>
+          <ul>
+            <li>Только открытые источники и добровольные интервью, без взломов и «пробивов»</li>
+            <li>Каждый факт подтверждён двумя независимыми источниками</li>
+            <li>Уровень уверенности указан для каждого вывода</li>
+            <li>Заявки и переписка не хранятся после сдачи дела</li>
+            <li>Возврат предоплаты, если результат объективно недостижим</li>
+            <li>Дедлайны СМИ и судов вне очереди</li>
+          </ul>
+          <a class="lnk" href="request.html">Оставить заявку</a>
+        </div>
+      </details>
+      <details class="dep" id="mentorship">
+        <summary><span class="idx">02</span><span class="ttl">Наставничество</span><span class="pm"></span></summary>
+        <div class="dep-body">
+          <p>Учу собирать дела так, чтобы они выдерживали проверку: методология, источники, оформление доказательств.</p>
+          <ul>
+            <li>Консультация 1-на-1, 60–90 минут по вашей задаче</li>
+            <li>Разбор учебного отчёта, письменные правки по методологии и доказательствам</li>
+            <li>Сопровождение кейса, две недели работы рядом со мной</li>
+            <li>Для новичков и практиков, уровень подбираем на первой встрече</li>
+          </ul>
+          <a class="lnk" href="services.html">Цены на наставничество</a>
+        </div>
+      </details>
+      <details class="dep" id="media">
+        <summary><span class="idx">03</span><span class="ttl">СМИ и юристам</span><span class="pm"></span></summary>
+        <div class="dep-body">
+          <p>Проверка материалов к публикации и экспертиза для дела. Работаю с редакциями и юрфирмами, понимаю, что такое дедлайн.</p>
+          <ul>
+            <li>Фактчекинг фото, видео, заявлений и хронологии к выпуску</li>
+            <li>Справка специалиста: таймлайн, происхождение источников, граф связей</li>
+            <li>Формат, пригодный для суда и публикации, без правок с вашей стороны</li>
+            <li>Пометьте слово «дедлайн» в заявке, отвечу вне очереди</li>
+          </ul>
+          <a class="lnk" href="request.html">Запросить проверку</a>
+        </div>
+      </details>
+      <details class="dep" id="reports">
+        <summary><span class="idx">04</span><span class="ttl">Отчёты</span><span class="pm"></span></summary>
+        <div class="dep-body">
+          <p>Каждое дело заканчивается структурированным PDF, а не перепиской. Документ самодостаточен, его можно передать третьей стороне.</p>
+          <ul>
+            <li>Выводы с уровнем уверенности по каждому пункту</li>
+            <li>Таймлайн событий с датами и источниками</li>
+            <li>Граф связей: аккаунты, люди, компании</li>
+            <li>Ссылка и дата фиксации для каждого доказательства</li>
+            <li>Обезличенные примеры отчётов по запросу в заявке</li>
+          </ul>
+          <a class="lnk" href="request.html">Запросить пример</a>
+        </div>
+      </details>
+      <details class="dep" id="tools">
+        <summary><span class="idx">05</span><span class="ttl">Инструменты</span><span class="pm"></span></summary>
+        <div class="dep-body">
+          <p>В работе четыре десятка площадок и собственные скрипты. Публично разбираю то, чем пользуюсь сам.</p>
+          <ul>
+            <li>Поиск по никам, почтам и номерам</li>
+            <li>Архивы и кэши удалённых страниц</li>
+            <li>Метаданные и геолокация кадров</li>
+            <li>Блокчейн-эксплореры и скам-базы</li>
+            <li>18 честных разборов инструментов на странице обзоров</li>
+          </ul>
+          <a class="lnk" href="reviews.html">Открыть обзоры</a>
+        </div>
+      </details>
+      <details class="dep" id="articles">
+        <summary><span class="idx">06</span><span class="ttl">Статьи</span><span class="pm"></span></summary>
+        <div class="dep-body">
+          <p>Разборы кейсов и методологии публикую в канале: без воды, с источниками и скриншотами проверок.</p>
+          <ul>
+            <li>Верификация фото и видео, пошаговые разборы</li>
+            <li>Граф связей, как не ошибиться с однофамильцами</li>
+            <li>Цифровой след, что о вас находят за вечер</li>
+            <li>Блокчейн: цепочки, миксеры, точки вывода</li>
+          </ul>
+          <a class="lnk" href="https://t.me/mosadovosint" target="_blank" rel="noopener">Читать в канале</a>
+        </div>
+      </details>
+
+      <div class="free" id="free">
+        <p class="kicker">Бесплатно, без регистрации</p>
+        <div class="free-grid">
+          <a class="rv" href="checklists.html"><b>Чек-листы</b><span>Ветвящиеся алгоритмы проверок с развилками</span><i>ОТКРЫТЬ →</i></a>
+          <a class="rv" href="glossary.html"><b>Глоссарий</b><span>50 терминов OSINT простым языком</span><i>ОТКРЫТЬ →</i></a>
+          <a class="rv" href="reviews.html"><b>Обзоры</b><span>Честные разборы 18 инструментов</span><i>ОТКРЫТЬ →</i></a>
+          <a class="rv" href="check.html"><b>Тест находимости</b><span>Что о тебе найдут за вечер</span><i>ПРОЙТИ →</i></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer id="contact">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="logo" href="#top">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><g fill="currentColor"><ellipse cx="24" cy="14" rx="6" ry="7"/><ellipse cx="24" cy="26" rx="5" ry="6"/><ellipse cx="24" cy="38" rx="7" ry="9"/></g><g stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"><path d="M21 8 C18 3 14 2 11 3"/><path d="M27 8 C30 3 34 2 37 3"/><path d="M19 24 C13 22 9 24 6 28"/><path d="M29 24 C35 22 39 24 42 28"/><path d="M19 30 C14 32 11 36 10 41"/><path d="M29 30 C34 32 37 36 38 41"/></g><circle cx="26" cy="12" r="1.8" fill="#fff"/></svg>
+          МОСАДОВ<small>OSINT и HUMINT</small>
+        </a>
+        <p>Расследования по открытым источникам. Каждый факт с доказательством. Работаю законно и конфиденциально.</p>
+      </div>
+      <div class="foot">
+        <h4>Связь</h4>
+        <a href="request.html">Онлайн-заявка</a>
+        <a href="https://t.me/mosadov_intelligence" target="_blank" rel="noopener">Telegram @mosadov_intelligence</a>
+        <a href="https://t.me/mosadovosint" target="_blank" rel="noopener">Канал @mosadovosint</a>
+      </div>
+      <div class="foot">
+        <h4>Разделы</h4>
+        <a href="#checklists">Примеры чек-листов</a><a href="checklists.html">Инструмент чек-листов</a>
+        <a href="services.html">Все услуги и цены</a><a href="#departments">Отделы</a>
+      </div>
+    </div>
+    <div class="foot-meta">
+      <div class="coords">55°45'21.4"N 37°37'04.8"E<br>Мосадов, <span data-year></span></div>
+      <canvas id="cubes" width="218" height="90" aria-label="Матрица кубов: блоки отпадают и возвращаются"></canvas>
+      <div class="copy">© <span data-year></span> Мосадов. Факты проверены.</div>
+    </div>
+  </div>
+</footer>
+
+<script src="site.js"></script>
+</body>
+</html>
